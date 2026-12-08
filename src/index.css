@@ -1,13 +1,80 @@
+/* ---- Shared palette, taken from the colours the site already uses ---- */
+:root {
+  --gg-green: #143501;        /* headings, primary text, the brand */
+  --gg-green-soft: #4a5c1f;   /* secondary text on the warm backgrounds */
+  --gg-orange: #ffa62f;       /* buttons */
+  --gg-orange-deep: #ff9a14;  /* button hover */
+  --gg-gold: #fbbc05;
+  --gg-peach: #f6d8b0;
+  --gg-butter: #f9ec8d;
+  --gg-lemon: #fcff6d;
+  --gg-cream: #fff8e6;
+  --gg-page: linear-gradient(90deg, var(--gg-peach) 0%, var(--gg-butter) 58%, var(--gg-lemon) 100%);
+  --gg-focus: 0 0 0 3px var(--gg-cream), 0 0 0 6px var(--gg-green);
+  --gg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scrollbar-color: rgba(20, 53, 1, 0.35) transparent;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--gg-green);
+  background: var(--gg-page);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* form controls default to the system font; keep them in the site's voice */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+input,
+textarea {
+  caret-color: var(--gg-green);
+}
+
+/* the browser's grey placeholder is too faint on the green and cream fields */
+::placeholder {
+  color: rgba(20, 53, 1, 0.62);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--gg-green);
+  color: var(--gg-lemon);
+}
+
+/* one keyboard focus ring everywhere; mouse clicks stay ring-free */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--gg-focus);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

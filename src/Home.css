@@ -3,7 +3,7 @@
 /* General container styles */
 .container {
   background: 
-  url("https://cdn.builder.io/api/v1/image/assets/TEMP/8149b43b93b354f5568ce1456eb20b37421c64e60744b5dd7adc1aa307d934a7?apiKey=24c6f7eaf9b146b8a51450bff9375ddd&width=1200") center/auto,
+  url("./assets/food-doodles.webp") center/auto,
   linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%);
   min-height: 100vh;
   font-family: 'Inter', sans-serif;
@@ -161,7 +161,8 @@ nav {
 
 .sub-heading {
   font-size: 18px;
-  color: #828282;
+  line-height: 1.5;
+  color: var(--gg-green-soft);
   margin-bottom: 20px;
 }
 
@@ -207,6 +208,9 @@ nav {
   height: 100px;
   border-radius: 50%;
   margin-bottom: 0px;
+  /* the source photos come in every shape: fit them whole, never stretch */
+  object-fit: contain;
+  background: #fff8e6;
 }
 
 .main-image {
@@ -317,18 +321,29 @@ nav {
 
 .recipe-card {
   background: linear-gradient(to right, #FFC96F 0%, #ACD793 100%);
-  border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(20, 53, 1, 0.1);
   padding: 10px;
   min-width: 305px;
   text-align: center;
   box-sizing: border-box;
-  transition: transform 0.3s ease, background-color 0.3s ease;
+  transition: transform 0.3s var(--gg-ease), box-shadow 0.3s var(--gg-ease);
 }
 
+.recipe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(20, 53, 1, 0.16);
+}
+
+/* titles reserve two lines, so every photo in a row starts at the same height */
 .recipe-card h2 {
   font-size: 24px;
-  margin-bottom: 10px;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 10px;
 }
 
 .recipe-photo {
@@ -397,6 +412,12 @@ nav {
   text-align: center;
   box-sizing: border-box;
   transition: transform 0.3s ease, background-color 0.3s ease;
+  cursor: pointer;
+}
+
+.filtered-recipe-card:focus-visible {
+  outline: 3px solid #143501;
+  outline-offset: 3px;
 }
 
 .filtered-recipe-card h2 {
@@ -519,4 +540,87 @@ nav {
   .ratings-section {
     padding: 10px;
   }
+}
+
+
+/* ---- Home: the space under the ingredient picker ----
+   Before anything is picked it explains the reverse search and offers a
+   one-tap example; once something is picked it says how many recipes match
+   and offers a way back. */
+.how-it-works {
+  margin-top: 18px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 2px 10px rgba(20, 53, 1, 0.08);
+  color: #143501;
+}
+.how-it-works h2 { margin: 0 0 12px; font-size: 22px; }
+.how-it-works ol { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.how-it-works li { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.how-it-works li span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffa62f;
+  font-weight: 700;
+}
+.try-button,
+.clear-button {
+  border: none;
+  border-radius: 25px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+.try-button { background: #143501; color: #fcff6d; }
+.try-button:hover { background: #1f4d04; }
+
+.selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #143501;
+  font-weight: 600;
+}
+.clear-button { background: #ffa62f; color: #143501; }
+.clear-button:hover { background: #ff9a14; }
+
+
+/* ---- Polish ---- */
+
+/* on wide screens the recipe list wraps into a grid, so its arrows do nothing */
+@media (min-width: 769px) {
+  .recipe-list-container .scroll-button {
+    display: none;
+  }
+}
+
+.scroll-button {
+  transition: background-color 0.2s var(--gg-ease), transform 0.2s var(--gg-ease);
+}
+.scroll-button:hover {
+  background-color: var(--gg-orange);
+  transform: translateY(-50%) scale(1.08);
+}
+
+/* slideshow caption: the carousel's default is a faint 25%-opacity strip */
+.carousel .slide .legend {
+  opacity: 1;
+  background: rgba(20, 53, 1, 0.78);
+  color: var(--gg-cream);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
 }

@@ -81,30 +81,22 @@
   margin-top: 15px;
 }
 
+/* "or login with", with a rule either side that stops short of the words */
 .GoogleLoginText {
   margin-top: 20px;
-  text-align: center;
   width: 100%;
-  position: relative;
-  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gg-green-soft);
 }
 
 .GoogleLoginText::before,
 .GoogleLoginText::after {
   content: '';
-  position: absolute;
-  top: 50%;
-  width: 38%;
+  flex: 1;
   height: 1px;
-  background-color: #000;
-}
-
-.GoogleLoginText::before {
-  left: 0;
-}
-
-.GoogleLoginText::after {
-  right: 0;
+  background-color: rgba(20, 53, 1, 0.3);
 }
 
 .google-button img.google-logo {
@@ -121,4 +113,16 @@
 .error-message {
   color: red;
   margin-top: 20px;
+}
+
+
+/* a button that reads as a link: it opens a dialog, it does not navigate */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #0d6efd;
+  text-decoration: underline;
+  cursor: pointer;
 }
