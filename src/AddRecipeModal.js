@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import Modal from 'react-modal';
 import { collection, addDoc, getDocs } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from './firebaseConfig';
+import Icon from './Icon';
 import './AddRecipeModal.css';
 import { debounce } from 'lodash';
 
-const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => {
+const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {}, onSignIn }) => {
   const [nameOfDish, setNameOfDish] = useState('');
   const [origin, setOrigin] = useState('');
   const [nameOfUser, setNameOfUser] = useState('');
@@ -78,7 +80,7 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => 
 
   useEffect(() => {
     if (showNewIngredientForm) {
-      newIngredientFormRef.current.scrollIntoView({ behavior: 'smooth' });
+      newIngredientFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [showNewIngredientForm]);
   
@@ -148,6 +150,10 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => 
     setRecipeSteps([...recipeSteps, { value: '' }]);
   };
 
+  const removeStep = (index) => {
+    setRecipeSteps(recipeSteps.filter((_, i) => i !== index));
+  };
+
   const debouncedSearch = useMemo(
     () => debounce((value) => setSearchQuery(value), 300),
     []
@@ -170,7 +176,7 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => 
         recipe,
         description,
         ingredients: selectedIngredients,
-        steps: recipeSteps.map(step => step.value),
+        steps: recipeSteps.map(step => step.value).filter((step) => step.trim()),
       };
       const docRef = await addDoc(collection(db, 'recipes'), newRecipe);
       saved = { id: docRef.id, ...newRecipe };
@@ -198,90 +204,163 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => 
     }
   };
 
-  if (!showModal) return null;
-
-  if (!currentUser) {
-    return (
-      <div className="modalBackground">
-        <div className="modalContainer">
-          <h2>Add Recipe</h2>
-          <p>Sign in with the button at the top right to share a recipe.</p>
-          <div className="buttonContainer">
-            <button className="button cancelButton" type="button" onClick={() => setShowModal(false)}>
-              Close
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const close = () => setShowModal(false);
 
   return (
-    <div className="modalBackground">
-      <div className="modalContainer">
-        <h2>Add Recipe</h2>
-        {error && <p className="formError" role="alert">{error}</p>}
-        <form onSubmit={handleSubmit} style={{ width: '100%' }}>
-          <input className="Rinput" type="text" placeholder="Name of dish" value={nameOfDish} onChange={(e) => setNameOfDish(e.target.value)} required />
-          <textarea className="inputRecipe" placeholder="Dish Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-          <select className="Countryinput" value={origin} onChange={(e) => setOrigin(e.target.value)} required>
-            <option className="origin" value="" disabled>Select country of origin</option>
-            {countries.map((country) => (
-              <option key={country} value={country}>
-                {country}
-              </option>
-            ))}
-          </select>
-          <input className="Rinput" type="text" placeholder="Your name" value={nameOfUser} onChange={(e) => setNameOfUser(e.target.value)} required />
-          <input className="Rinput" type="url" placeholder="Photo URL" value={photo} onChange={(e) => setPhoto(e.target.value)} />
-          <input className="Rinput" type="url" placeholder="Video Tutorial URL" value={video} onChange={(e) => setVideo(e.target.value)} />
-          <textarea className="inputRecipe" placeholder="Ingredients Measurements" value={recipe} onChange={(e) => setRecipe(e.target.value)} />
-          {recipeSteps.map((step, index) => (
-            <textarea
-              key={index}
-              className="inputSteps"
-              placeholder={`Input Step ${index + 1}`}
-              value={step.value}
-              onChange={(e) => handleStepChange(e.target.value, index)}
-            />
-          ))}
-          <button type="button" className="button addButton" onClick={addStep}>
-            Add Step
-          </button>
-          <input className="searchInput" type="text" placeholder="Search Ingredients" onChange={(e) => debouncedSearch(e.target.value)} />
-          <div className="ingredientList">
-            {filteredIngredients.map((ingredient) => (
-              <label key={ingredient.id} className="ingredientItem">
-                <input className="ingredientCheck" type="checkbox" checked={selectedIngredients.includes(ingredient.name)} onChange={() => handleIngredientChange(ingredient.name)} />
-                <span className="ingredientName">{ingredient.name}</span>
-              </label>
-            ))}
-            {showNewIngredientForm && (
-              <div ref={newIngredientFormRef} className="ingredientItem newIngredientForm">
-                <input className="NewIngredient" type="text" placeholder="New Ingredient Name" value={newIngredientName} onChange={(e) => setNewIngredientName(e.target.value)} />
-                <input className="NewIngredient" type="url" placeholder="Image URL" value={newIngredientImageURL} onChange={(e) => setNewIngredientImageURL(e.target.value)} />
-                <button type="button" onClick={addNewIngredient}>
-                  Add
-                </button>
-                {ingredientError && <p className="formError" role="alert">{ingredientError}</p>}
-              </div>
-            )}
+    <Modal
+      isOpen={showModal}
+      onRequestClose={close}
+      contentLabel="Share a recipe"
+      className="gg-modal add-recipe"
+      overlayClassName="gg-overlay"
+    >
+      <button type="button" className="icon-btn gg-modal-close" onClick={close} aria-label="Close">
+        <Icon name="x" />
+      </button>
 
+      {!currentUser ? (
+        <div className="add-recipe-signed-out">
+          <h2 className="gg-modal-title">Share a recipe</h2>
+          <p className="gg-modal-lede">Sign in first, so your recipe is saved to your profile and other cooks can follow you.</p>
+          <div className="add-recipe-actions">
+            <button type="button" className="btn btn-ghost" onClick={close}>Not now</button>
+            <button type="button" className="btn btn-primary" onClick={() => { close(); onSignIn?.(); }}>Sign in</button>
           </div>
-          <button type="button" className="button addButton" onClick={() => setShowNewIngredientForm(true)}>
-            Add New Ingredient
-          </button>
-          <div className="buttonContainer">
-            <button className="button addRecipeButton" type="submit" disabled={isLoading} >
-              {isLoading ? 'Adding...' : 'Add Recipe'}
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="add-recipe-form">
+          <h2 className="gg-modal-title">Share a recipe</h2>
+          <p className="gg-modal-lede">Tag its ingredients so cooks who have them can find it.</p>
+
+          <fieldset className="ar-section">
+            <legend className="ar-legend">The dish</legend>
+            <div className="ar-row">
+              <div>
+                <label className="field-label" htmlFor="ar-name">Name of the dish</label>
+                <input id="ar-name" className="field" value={nameOfDish} onChange={(e) => setNameOfDish(e.target.value)} required />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="ar-origin">Cuisine</label>
+                <select id="ar-origin" className="field" value={origin} onChange={(e) => setOrigin(e.target.value)} required>
+                  <option value="" disabled>Choose a country</option>
+                  {countries.map((country) => <option key={country} value={country}>{country}</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="ar-desc">Description</label>
+              <textarea id="ar-desc" className="field" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What makes it good? Where is it from?" />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="ar-cook">Your name, as cooks will see it</label>
+              <input id="ar-cook" className="field" value={nameOfUser} onChange={(e) => setNameOfUser(e.target.value)} required />
+            </div>
+          </fieldset>
+
+          <fieldset className="ar-section">
+            <legend className="ar-legend">Photo and video</legend>
+            <p className="ar-hint">Paste links. Uploads are paused on this demo.</p>
+            <div className="ar-row">
+              <div>
+                <label className="field-label" htmlFor="ar-photo">Photo link</label>
+                <input id="ar-photo" className="field" type="url" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://" />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="ar-video">Video link (YouTube)</label>
+                <input id="ar-video" className="field" type="url" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="ar-section">
+            <legend className="ar-legend">
+              Ingredients
+              {selectedIngredients.length > 0 && <span className="ar-count">{selectedIngredients.length} picked</span>}
+            </legend>
+            <label className="search-field">
+              <span className="visually-hidden">Search ingredients</span>
+              <Icon name="search" />
+              <input className="field" type="search" placeholder="Search ingredients" onChange={(e) => debouncedSearch(e.target.value)} />
+            </label>
+            <div className="ar-ingredients">
+              {filteredIngredients.map((ingredient) => {
+                const on = selectedIngredients.includes(ingredient.name);
+                return (
+                  <label key={ingredient.id} className={`ar-ingredient${on ? ' is-on' : ''}`}>
+                    <input type="checkbox" className="visually-hidden" checked={on} onChange={() => handleIngredientChange(ingredient.name)} />
+                    {on && <Icon name="check" size={14} />}
+                    {ingredient.name}
+                  </label>
+                );
+              })}
+            </div>
+            {showNewIngredientForm ? (
+              <div ref={newIngredientFormRef} className="ar-new-ingredient">
+                <div className="ar-row">
+                  <div>
+                    <label className="field-label" htmlFor="ar-new-name">New ingredient</label>
+                    <input id="ar-new-name" className="field" value={newIngredientName} onChange={(e) => setNewIngredientName(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="ar-new-img">Image link</label>
+                    <input id="ar-new-img" className="field" type="url" value={newIngredientImageURL} onChange={(e) => setNewIngredientImageURL(e.target.value)} placeholder="https://" />
+                  </div>
+                </div>
+                {ingredientError && <p className="form-error" role="alert">{ingredientError}</p>}
+                <div className="add-recipe-actions">
+                  <button type="button" className="btn btn-ghost" onClick={() => setShowNewIngredientForm(false)}>Cancel</button>
+                  <button type="button" className="btn btn-dark" onClick={addNewIngredient}>Add ingredient</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className="btn btn-ghost ar-inline" onClick={() => setShowNewIngredientForm(true)}>
+                <Icon name="plus" size={16} /> Missing one? Add a new ingredient
+              </button>
+            )}
+          </fieldset>
+
+          <fieldset className="ar-section">
+            <legend className="ar-legend">Method</legend>
+            <div>
+              <label className="field-label" htmlFor="ar-measure">Measurements</label>
+              <textarea id="ar-measure" className="field" rows={4} value={recipe} onChange={(e) => setRecipe(e.target.value)} placeholder={'2 cups rice\n1 tbsp butter'} />
+            </div>
+            <ol className="ar-steps">
+              {recipeSteps.map((step, index) => (
+                <li key={index} className="ar-step">
+                  <label className="visually-hidden" htmlFor={`ar-step-${index}`}>Step {index + 1}</label>
+                  <textarea
+                    id={`ar-step-${index}`}
+                    className="field"
+                    rows={2}
+                    placeholder={`Step ${index + 1}`}
+                    value={step.value}
+                    onChange={(e) => handleStepChange(e.target.value, index)}
+                  />
+                  {recipeSteps.length > 1 && (
+                    <button type="button" className="icon-btn" onClick={() => removeStep(index)} aria-label={`Remove step ${index + 1}`}>
+                      <Icon name="trash" size={18} />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="btn btn-ghost ar-inline" onClick={addStep}>
+              <Icon name="plus" size={16} /> Add a step
             </button>
-            <button className="button cancelButton" type="button" onClick={() => setShowModal(false)}>
-              Cancel
+          </fieldset>
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+
+          <div className="add-recipe-actions add-recipe-footer">
+            <button type="button" className="btn btn-ghost" onClick={close}>Cancel</button>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={isLoading}>
+              {isLoading ? 'Sharing…' : 'Share recipe'}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      )}
+    </Modal>
   );
 };
 

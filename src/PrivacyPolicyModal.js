@@ -1,5 +1,7 @@
 import React from 'react';
-import './PrivacyPolicyModal.css'; // Import the CSS file
+import Modal from 'react-modal';
+import Icon from './Icon';
+import './AboutUsModal.css';
 
 const PrivacyPolicyModal = ({ showModal, setShowModal }) => {
     const closeModal = () => {
@@ -7,12 +9,18 @@ const PrivacyPolicyModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <>
-            {showModal && (
-                <div className="modal privacy-policy-modal" data-cy="privacy-policy-modal" onClick={closeModal}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <span className="close" onClick={closeModal}>&times;</span>
-                        <h2>Privacy Policy</h2>
+        <Modal
+            isOpen={showModal}
+            onRequestClose={closeModal}
+            contentLabel="Privacy policy"
+            className="gg-modal info-modal"
+            overlayClassName="gg-overlay"
+            data={{ cy: 'privacy-policy-modal' }}
+        >
+                        <button type="button" className="icon-btn gg-modal-close" onClick={closeModal} aria-label="Close">
+                            <Icon name="x" />
+                        </button>
+                        <h2 className="gg-modal-title">Privacy policy</h2>
                         <div className="policy-body">
                             <p className="policy-date">Effective Date: July 24, 2024</p>
 
@@ -81,10 +89,7 @@ const PrivacyPolicyModal = ({ showModal, setShowModal }) => {
                                 Thank you for using Gourmet Gamble. We are committed to protecting your privacy and ensuring a safe user experience. If you have any questions or need further assistance, please feel free to reach out to us through the Contact Us tab.
                             </p>
                         </div>
-                    </div>
-                </div>
-            )}
-        </>
+        </Modal>
     );
 };
 

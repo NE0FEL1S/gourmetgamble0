@@ -50,9 +50,9 @@ test('renders the navigation and the sign-in button for a signed-out visitor', a
 
   const nav = screen.getByRole('navigation');
   for (const page of ['Home', 'Recipes', 'Community']) {
-    expect(within(nav).getByRole('button', { name: page })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: page })).toBeInTheDocument();
   }
   expect(
-    await within(nav).findByRole('button', { name: /sign in\/sign up/i })
+    await within(nav).findByRole('button', { name: /sign in/i })
   ).toBeInTheDocument();
 });

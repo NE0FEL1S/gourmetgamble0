@@ -24,6 +24,20 @@ const REPLACEMENTS = {
   [key('Black Pudding')]: blackPudding,
 };
 
+// who took each replacement photo; shown under the photo on the dish page
+const CREDITS = {
+  [key('Green Chile Posole')]: { author: 'Arnold Gatilao', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Pozole_Verde._(15980033808).jpg' },
+  [key('Black Pudding')]: { author: 'erik forsberg', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Black_pudding_(383613761).jpg' },
+  [key('Shrimp and Scallop Stir Fry')]: { author: 'ProjectManhattan', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Stir_fried_prawns_and_scallops.jpg' },
+  [key('Red Wine Braised Beef')]: { author: 'ZhengZhou', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Boeuf_Bourguignon_2022.jpg' },
+  [key('Pineapple Beef Stir Fry')]: { author: 'a Pexels photographer', license: 'Pexels License', source: 'https://www.pexels.com/photo/37743272/' },
+  [key('Cheesy Green Chili Rice')]: { author: 'Helen Brudna', license: 'Pexels License', source: 'https://www.pexels.com/photo/32125954/' },
+};
+
+export function photoCredit(recipe) {
+  return recipe ? CREDITS[key(recipe.nameOfDish)] || null : null;
+}
+
 export default function recipePhoto(recipe) {
   if (!recipe) return dishPlaceholder;
   return REPLACEMENTS[key(recipe.nameOfDish)] || recipe.photo || dishPlaceholder;

@@ -1,327 +1,416 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import recipePhoto from './recipePhotos';
+import React, { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react';
+import Modal from 'react-modal';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
-import Modal from 'react-modal';
+import recipePhoto from './recipePhotos';
 import AddRecipeModal from './AddRecipeModal';
 import DishDetails from './DishDetails';
-import RecipeSlideshow from './RecipeSlideshow';
-import IngredientList from './IngredientList';
 import SplashScreen from './SplashScreen';
-import heroPlatter from './assets/hero-platter.webp';
+import Icon from './Icon';
 import './Home.css';
-import 'react-responsive-carousel/lib/styles/carousel.min.css';
-import 'animate.css/animate.min.css'; // Import Animate.css
 
-function Home() {
-  const ingredientCardsRef = useRef(null);
-  const filteredRecipesRef = useRef(null);
-  const recipeListRef = useRef(null);
+const COLLAPSED_COUNT = 12;
+
+// Pantry basics match nearly everything, so they make a poor first suggestion.
+const BASICS = new Set(['salt', 'pepper', 'water', 'oil', 'sugar', 'black pepper', 'ground pepper', 'cooking oil', 'olive oil', 'cornstarch', 'flour', 'soy sauce']);
+const isBasic = (name) => (BASICS.has(String(name).toLowerCase()) ? 1 : 0);
+
+// Results move to their new place instead of jumping there: each tile
+// remembers where it was and slides from there (FLIP). New tiles fade in.
+function useReRank(containerRef, key) {
+  const previous = useRef(new Map());
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hadLayout = previous.current.size > 0;
+    const next = new Map();
+    Array.from(container.children).forEach((child) => {
+      const id = child.dataset.flip;
+      if (!id) return;
+      const box = { x: child.offsetLeft, y: child.offsetTop };
+      next.set(id, box);
+      if (reduce || !hadLayout || typeof child.animate !== 'function') return;
+      const before = previous.current.get(id);
+      if (before) {
+        const dx = before.x - box.x;
+        const dy = before.y - box.y;
+        if (dx || dy) {
+          child.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+            { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+        }
+      } else {
+        child.animate(
+          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+      }
+    });
+    previous.current = next;
+  }, [containerRef, key]);
+}
+
+function joinNames(names) {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function Home({ onSignIn }) {
   const [ingredients, setIngredients] = useState([]);
   const [recipes, setRecipes] = useState([]);
-  const [showModal, setShowModal] = useState(false);
-  // the recipe open in the details popup, so a match can be read, not just seen
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [showAddRecipe, setShowAddRecipe] = useState(false);
   const [openRecipe, setOpenRecipe] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedIngredients, setSelectedIngredients] = useState([]);
-  const [showSplash, setShowSplash] = useState(() => sessionStorage.getItem("splashComplete") !== "true");
-  const [isMobile, setIsMobile] = useState(false);
+  const [selected, setSelected] = useState([]);
+  const [showAllIngredients, setShowAllIngredients] = useState(false);
+  const [showSplash, setShowSplash] = useState(() => sessionStorage.getItem('splashComplete') !== 'true');
+  const resultsRef = useRef(null);
+  const gridRef = useRef(null);
 
-  const fetchIngredients = useCallback(async () => {
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
     try {
-      const querySnapshot = await getDocs(collection(db, 'ingredients'));
-      const ingredientsList = querySnapshot.docs.map((doc) => doc.data());
-      setIngredients(ingredientsList);
+      const [ingredientSnap, recipeSnap] = await Promise.all([
+        getDocs(collection(db, 'ingredients')),
+        getDocs(collection(db, 'recipes')),
+      ]);
+      // the shared list has a few ingredients entered twice; show each once
+      const seen = new Set();
+      setIngredients(ingredientSnap.docs.map((doc) => doc.data()).filter((ingredient) => {
+        const key = String(ingredient.name || '').trim().toLowerCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
+      setRecipes(recipeSnap.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
     } catch (error) {
-      console.error("Error fetching ingredients:", error);
-    }
-  }, []);
-
-  const fetchRecipes = useCallback(async () => {
-    try {
-      const querySnapshot = await getDocs(collection(db, 'recipes'));
-      const recipesData = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      setRecipes(recipesData);
-    } catch (error) {
-      console.error("Error fetching recipes:", error);
+      console.error('Error loading ingredients and recipes:', error);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchIngredients();
-    fetchRecipes();
+    fetchData();
+  }, [fetchData]);
 
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    // Set initial value
-    handleResize();
-
-    // Add event listener
-    window.addEventListener('resize', handleResize);
-
-    // Clean up the event listener on component unmount
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [fetchIngredients, fetchRecipes]);
-
-  const scroll = (direction, ref, items) => {
-    if (direction === 'left') {
-      if (ref.current.scrollLeft === 0) {
-        ref.current.scrollLeft = ref.current.scrollWidth;
-      } else {
-        ref.current.scrollBy({ left: -150, behavior: 'smooth' });
-      }
-    } else {
-      if (ref.current.scrollLeft + ref.current.clientWidth >= ref.current.scrollWidth) {
-        ref.current.scrollLeft = 0;
-      } else {
-        ref.current.scrollBy({ left: 150, behavior: 'smooth' });
-      }
-    }
+  const toggleIngredient = (name) => {
+    setSelected((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]));
   };
 
-  const handleAddRecipe = (newRecipe) => {
-    setRecipes((prevRecipes) => [...prevRecipes, newRecipe]);
-  };
-
-  const handleSearchChange = (e) => {
-    setSearchQuery(e.target.value);
-  };
-
-  const toggleIngredient = (ingredient) => {
-    setSelectedIngredients((prevSelectedIngredients) => {
-      if (prevSelectedIngredients.includes(ingredient)) {
-        return prevSelectedIngredients.filter((item) => item !== ingredient);
-      } else {
-        return [...prevSelectedIngredients, ingredient];
-      }
-    });
-  };
-
-  const filteredIngredients = ingredients.filter((ingredient) =>
-    ingredient.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const filteredRecipes = recipes.filter((recipe) =>
-    selectedIngredients.every((ingredient) =>
-      (recipe.ingredients || []).includes(ingredient)
-    )
-  );
-
-  // The ingredient used by the most recipes: a one-tap way for a first-time
-  // visitor to see the reverse search actually return something.
-  const suggestion = useMemo(() => {
-    // pantry basics match nearly everything, which shows nothing about the search
-    const basics = new Set(['salt', 'pepper', 'water', 'oil', 'sugar', 'black pepper', 'cooking oil', 'olive oil']);
-    const names = new Set(ingredients.map((i) => i.name).filter((n) => !basics.has(String(n).toLowerCase())));
+  // how many recipes use each ingredient: the most useful ones come first
+  const usage = useMemo(() => {
     const counts = {};
     recipes.forEach((r) => (r.ingredients || []).forEach((name) => {
-      if (names.has(name)) counts[name] = (counts[name] || 0) + 1;
+      counts[name] = (counts[name] || 0) + 1;
     }));
-    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
-  }, [ingredients, recipes]);
+    return counts;
+  }, [recipes]);
+
+  const visibleIngredients = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const matches = ingredients
+      .filter((ingredient) => ingredient.name.toLowerCase().includes(query))
+      .sort((a, b) => isBasic(a.name) - isBasic(b.name)
+        || (usage[b.name] || 0) - (usage[a.name] || 0)
+        || a.name.localeCompare(b.name));
+    if (query || showAllIngredients) return matches;
+    return matches.slice(0, COLLAPSED_COUNT);
+  }, [ingredients, searchQuery, showAllIngredients, usage]);
+
+  // every recipe scored by how many of the picked ingredients it uses
+  const ranked = useMemo(() => {
+    if (selected.length === 0) return recipes.map((recipe) => ({ recipe, uses: 0 }));
+    return recipes
+      .map((recipe) => ({
+        recipe,
+        uses: selected.filter((name) => (recipe.ingredients || []).includes(name)).length,
+      }))
+      .filter((entry) => entry.uses > 0)
+      .sort((a, b) => b.uses - a.uses);
+  }, [recipes, selected]);
+
+  const fullMatches = selected.length ? ranked.filter((entry) => entry.uses === selected.length).length : 0;
+  const partialMatches = ranked.length - fullMatches;
+
+  const suggestion = useMemo(() => {
+    const names = ingredients.map((i) => i.name).filter((n) => !isBasic(n) && usage[n]);
+    return names.sort((a, b) => usage[b] - usage[a])[0] || null;
+  }, [ingredients, usage]);
+
+  useReRank(gridRef, `${selected.join('|')}#${recipes.length}`);
+
+  const scrollToResults = () => {
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const countLabel = (() => {
+    if (selected.length === 0) return `${recipes.length === 1 ? 'recipe' : 'recipes'} in the book`;
+    const noun = fullMatches === 1 ? 'recipe uses' : 'recipes use';
+    if (selected.length === 1) return `${noun} ${selected[0]}`;
+    if (selected.length === 2) return `${noun} both`;
+    return `${noun} all ${selected.length}`;
+  })();
 
   const handleSplashComplete = () => {
     setShowSplash(false);
-    sessionStorage.setItem("splashComplete", "true");
+    sessionStorage.setItem('splashComplete', 'true');
   };
 
+  if (showSplash) {
+    return <SplashScreen onComplete={handleSplashComplete} />;
+  }
+
+  const hiddenCount = ingredients.length - COLLAPSED_COUNT;
+
   return (
-    <div className="container">
-      { 
-      showSplash ? (
-        <SplashScreen onComplete={handleSplashComplete} />
-      ) : 
-      (
-        <div className={`animate__animated animate__fadeIn`}>
-          <main className="main-content">
-            <div className="left-column">
-              <h1 className="main-heading">
-                Parlay Your Ingredients and Stake Your Meals.
-              </h1>
-              <p className="sub-heading">
-                Parlay Your Ingredients and Stake Your Meals on Winning Recipes.
-              </p>
-              <input
-                className="search-bar"
-                type="text"
-                placeholder="Search Ingredient Here"
-                value={searchQuery}
-                onChange={handleSearchChange}
-              />
-              <div className="ingredient-cards-container">
+    <div className="home">
+      <div className="page home-top">
+        <section className="picker" aria-labelledby="picker-title">
+          <h1 id="picker-title" className="page-title">What’s in your kitchen tonight?</h1>
+          <p className="page-lede">
+            Parlay what you have into dinner. Pick your ingredients and the recipes that use them rise to the top.
+          </p>
+
+          <label className="search-field picker-search">
+            <span className="visually-hidden">Search ingredients</span>
+            <Icon name="search" />
+            <input
+              className="field"
+              type="search"
+              placeholder="Search ingredients: chicken, garlic, pineapple…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </label>
+
+          <div className="ingredient-grid" role="group" aria-label="Ingredients">
+            {loading && Array.from({ length: 12 }, (_, i) => <div key={i} className="ingredient-tile skeleton" />)}
+            {visibleIngredients.map((ingredient) => {
+              const isOn = selected.includes(ingredient.name);
+              return (
                 <button
-                  className="scroll-button left-scroll-button"
-                  onClick={() => scroll('left', ingredientCardsRef)}
+                  key={ingredient.name}
+                  type="button"
+                  className={`ingredient-tile${isOn ? ' is-on' : ''}`}
+                  aria-pressed={isOn}
+                  onClick={() => toggleIngredient(ingredient.name)}
                 >
-                  {'<'}
-                </button>
-                <div className="ingredient-cards" ref={ingredientCardsRef}>
-                  {filteredIngredients.map((ingredient, index) => (
-                    <div
-                      key={index}
-                      className={`card ${selectedIngredients.includes(ingredient.name) ? 'selected-card' : ''}`}
-                      onClick={() => toggleIngredient(ingredient.name)}
-                    >
-                      <img loading="lazy" decoding="async"
-                        src={ingredient.imageURL}
-                        alt={ingredient.name}
-                        className="card-image"
-                      />
-                      <p>{ingredient.name}</p>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  className="scroll-button right-scroll-button"
-                  onClick={() => scroll('right', ingredientCardsRef)}
-                >
-                  {'>'}
-                </button>
-              </div>
-              {selectedIngredients.length === 0 && (
-                <div className="how-it-works">
-                  <h2>How it works</h2>
-                  <ol>
-                    <li><span>1</span>Tap the ingredients you already have.</li>
-                    <li><span>2</span>Recipes that use all of them appear right here.</li>
-                    <li><span>3</span>Tap more to narrow it down, or tap one again to remove it.</li>
-                  </ol>
-                  {suggestion && (
-                    <button className="try-button" type="button" onClick={() => toggleIngredient(suggestion)}>
-                      Try it with {suggestion}
-                    </button>
-                  )}
-                </div>
-              )}
-              {selectedIngredients.length > 0 && (
-                <div className="selection-bar">
-                  <span>
-                    {filteredRecipes.length === 0
-                      ? `No recipe uses all of ${selectedIngredients.join(', ')} yet. Tap one to remove it.`
-                      : `${filteredRecipes.length} recipe${filteredRecipes.length === 1 ? '' : 's'} with ${selectedIngredients.join(', ')}`}
+                  <span className="ingredient-mark" aria-hidden="true">
+                    {isOn && <Icon name="check" size={13} />}
                   </span>
-                  <button type="button" className="clear-button" onClick={() => setSelectedIngredients([])}>
-                    Start over
-                  </button>
-                </div>
-              )}
-              {filteredRecipes.length > 0 && selectedIngredients.length > 0 && (
-                <div className="filtered-recipes-container">
-                  <button
-                    className="scroll-button left-scroll-button"
-                    onClick={() => scroll('left', filteredRecipesRef)}
-                  >
-                    {'<'}
-                  </button>
-                  <div className="filtered-recipes" ref={filteredRecipesRef}>
-                    {filteredRecipes.map((recipe) => (
-                      <div
-                        key={recipe.id}
-                        className="filtered-recipe-card"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Open ${recipe.nameOfDish}`}
-                        onClick={() => setOpenRecipe(recipe)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setOpenRecipe(recipe);
-                          }
-                        }}
-                      >
-                        <h2>{recipe.nameOfDish}</h2>
-                        <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="filtered-recipe-photo" />
-                        <IngredientList ingredients={recipe.ingredients} />
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    className="scroll-button right-scroll-button"
-                    onClick={() => scroll('right', filteredRecipesRef)}
-                  >
-                    {'>'}
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="right-column">
-              <div className="main-image">
-                <img src={heroPlatter} alt="Taco Platter" className="main-image-content" />
-                <div className="discover-more-container">
-                  <button className="star-icon">★</button>
-                  <button className="discover-button" onClick={() => setShowModal(true)}>Add Recipe</button>
-                </div>
-              </div>
-              <div>
-                <RecipeSlideshow />
-              </div>
-            </div>
-          </main>
-          <div className="recipe-list-container">
-            <button
-              className="scroll-button left-scroll-button"
-              onClick={() => scroll('left', recipeListRef)}
-            >
-              {'<'}
-            </button>
-            <div className="recipe-list" ref={recipeListRef}>
-              {(isMobile ? [...recipes, ...recipes] : recipes).map((recipe, index) => (
-                <div key={index} className="recipe-card">
-                  <h2>{recipe.nameOfDish}</h2>
-                  <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
-                  <IngredientList ingredients={recipe.ingredients} />
-                </div>
-              ))}
-            </div>
-            <button
-              className="scroll-button right-scroll-button"
-              onClick={() => scroll('right', recipeListRef)}
-            >
-              {'>'}
-            </button>
+                  <img
+                    src={ingredient.imageURL}
+                    alt=""
+                    className="ingredient-photo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="ingredient-name">{ingredient.name}</span>
+                </button>
+              );
+            })}
           </div>
-          <AddRecipeModal showModal={showModal} setShowModal={setShowModal} onAddRecipe={handleAddRecipe} />
-          {/* the same details popup the Recipes page uses */}
-          <Modal
-            isOpen={!!openRecipe}
-            onRequestClose={() => setOpenRecipe(null)}
-            contentLabel="Recipe Details"
-            style={{
-              overlay: { backgroundColor: 'rgba(0, 0, 0, 0.75)' },
-              content: {
-                top: '50%',
-                left: '50%',
-                right: 'auto',
-                bottom: 'auto',
-                marginRight: '-50%',
-                transform: 'translate(-50%, -50%)',
-                maxWidth: '90%',
-                maxHeight: '90%',
-                padding: '0px',
-                borderRadius: '20px',
-              },
-            }}
-          >
-            {openRecipe && (
-              <DishDetails
-                recipe={openRecipe}
-                closeModal={() => setOpenRecipe(null)}
-                onSimilarDishClick={(id) => {
-                  const next = recipes.find((r) => r.id === id);
-                  if (next) setOpenRecipe(next);
-                }}
-              />
+
+          {loadFailed && (
+            <div className="empty-state picker-failed" role="alert">
+              <h3>The pantry didn’t open</h3>
+              <p>We couldn’t reach the recipe book. Check your connection and try again.</p>
+              <button type="button" className="btn btn-secondary" onClick={fetchData}>Try again</button>
+            </div>
+          )}
+
+          {!loading && !loadFailed && visibleIngredients.length === 0 && (
+            <p className="picker-empty">
+              No ingredient called “{searchQuery}” yet. Try a shorter word, like “chick”.
+            </p>
+          )}
+
+          {!searchQuery && hiddenCount > 0 && (
+            <button type="button" className="btn btn-secondary picker-more" onClick={() => setShowAllIngredients((v) => !v)}>
+              {showAllIngredients ? 'Show fewer ingredients' : `Show all ${ingredients.length} ingredients`}
+            </button>
+          )}
+        </section>
+
+        <aside className="slip" aria-labelledby="slip-title" aria-live="polite">
+          <div className="slip-head">
+            <h2 id="slip-title" className="slip-title">Your parlay</h2>
+            {selected.length > 0 && (
+              <button type="button" className="btn btn-ghost slip-clear" onClick={() => setSelected([])}>
+                Clear
+              </button>
             )}
-          </Modal>
-          {/* The cooking chatbot is off in this copy: it called Groq straight
-              from the browser, which puts the API key in every visitor's hands.
-              It can come back behind a server function. */}
+          </div>
+
+          {selected.length === 0 ? (
+            <p className="slip-empty">
+              Nothing picked yet. Tap the ingredients you have and the recipes that use them count up here.
+            </p>
+          ) : (
+            <ul className="slip-legs">
+              {selected.map((name) => (
+                <li key={name} className="slip-leg">
+                  <span>{name}</span>
+                  <button type="button" className="icon-btn slip-remove" onClick={() => toggleIngredient(name)} aria-label={`Remove ${name}`}>
+                    <Icon name="x" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="slip-total">
+            <span className="slip-count">{selected.length ? fullMatches : recipes.length}</span>
+            <span className="slip-count-label">{countLabel}</span>
+            {selected.length > 1 && partialMatches > 0 && (
+              <span className="slip-partial">{partialMatches} more use some of them</span>
+            )}
+          </div>
+
+          {selected.length === 0 ? (
+            suggestion && (
+              <button type="button" className="btn btn-dark btn-block btn-lg" onClick={() => toggleIngredient(suggestion)}>
+                Try it with {suggestion}
+              </button>
+            )
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary btn-block btn-lg"
+              onClick={scrollToResults}
+              disabled={ranked.length === 0}
+            >
+              {fullMatches > 0
+                ? `See the ${fullMatches} ${fullMatches === 1 ? 'recipe' : 'recipes'}`
+                : ranked.length > 0 ? 'See the closest matches' : 'No matches yet'}
+              <Icon name="arrowDown" size={18} />
+            </button>
+          )}
+        </aside>
+      </div>
+
+      {/* phones: the slip's total rides along the bottom from the first screen */}
+      {!loading && !loadFailed && (
+        <div className="slip-bar" aria-hidden="true">
+          <span>
+            {selected.length === 0 ? (
+              <><strong>{recipes.length}</strong> {recipes.length === 1 ? 'recipe' : 'recipes'} in the book</>
+            ) : fullMatches > 0 || ranked.length === 0 ? (
+              <><strong>{fullMatches}</strong> {fullMatches === 1 ? 'recipe' : 'recipes'} · {selected.length} picked</>
+            ) : (
+              <><strong>{ranked.length}</strong> close {ranked.length === 1 ? 'match' : 'matches'} · {selected.length} picked</>
+            )}
+          </span>
+          {selected.length === 0 ? (
+            suggestion && (
+              <button type="button" className="btn btn-primary" tabIndex={-1} onClick={() => toggleIngredient(suggestion)}>
+                Try {suggestion}
+              </button>
+            )
+          ) : (
+            <button type="button" className="btn btn-primary" tabIndex={-1} onClick={scrollToResults} disabled={ranked.length === 0}>
+              See them
+            </button>
+          )}
         </div>
       )}
+
+      <section className="page results" ref={resultsRef} aria-labelledby="results-title">
+        <div className="results-head">
+          <h2 id="results-title" className="section-title">
+            {selected.length === 0 ? 'Every recipe in the book' : fullMatches > 0 ? 'Best matches' : 'Closest matches'}
+          </h2>
+          {selected.length > 0 && (
+            <p className="results-note">
+              Ranked by how many of {joinNames(selected)} they use.
+            </p>
+          )}
+        </div>
+
+        {selected.length > 0 && ranked.length === 0 ? (
+          <div className="empty-state">
+            <h3>No recipe uses {joinNames(selected)} yet</h3>
+            <p>Remove an ingredient from your parlay, or be the first to share a recipe with them.</p>
+          </div>
+        ) : (
+          <div className="recipe-grid" ref={gridRef}>
+            {loading && Array.from({ length: 10 }, (_, i) => (
+              <div key={`s${i}`} className="recipe-tile">
+                <div className="photo-frame skeleton" />
+                <div className="skeleton" style={{ height: 20, width: '70%' }} />
+              </div>
+            ))}
+            {ranked.map(({ recipe, uses }) => (
+              <button
+                key={recipe.id}
+                data-flip={recipe.id}
+                type="button"
+                className="recipe-tile"
+                onClick={() => setOpenRecipe(recipe)}
+              >
+                <div className="photo-frame">
+                  <img src={recipePhoto(recipe)} alt="" loading="lazy" decoding="async" />
+                  {selected.length > 0 && (
+                    <span className={`chip match-chip${uses === selected.length ? ' chip-full' : ''}`}>
+                      {uses === selected.length ? <><Icon name="check" size={13} />Uses all</> : `${uses} of ${selected.length}`}
+                    </span>
+                  )}
+                </div>
+                <span className="recipe-tile-name">{recipe.nameOfDish}</span>
+                <span className="recipe-tile-meta">
+                  {(recipe.ingredients || []).slice(0, 3).join(' · ')}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="share-band" aria-labelledby="share-title">
+        <div className="share-inner">
+          <div>
+            <h2 id="share-title" className="share-title">Cooked something worth betting on?</h2>
+            <p className="share-copy">Add your recipe to the book so other cooks can match their ingredients to it.</p>
+          </div>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => setShowAddRecipe(true)}>
+            <Icon name="plus" size={18} />
+            Share a recipe
+          </button>
+        </div>
+      </section>
+
+      <AddRecipeModal
+        showModal={showAddRecipe}
+        setShowModal={setShowAddRecipe}
+        onAddRecipe={(added) => setRecipes((prev) => [...prev, added])}
+        onSignIn={onSignIn}
+      />
+
+      <Modal
+        isOpen={!!openRecipe}
+        onRequestClose={() => setOpenRecipe(null)}
+        contentLabel={openRecipe ? openRecipe.nameOfDish : 'Recipe'}
+        className="gg-modal gg-modal-wide"
+        overlayClassName="gg-overlay"
+      >
+        {openRecipe && (
+          <DishDetails
+            recipe={openRecipe}
+            closeModal={() => setOpenRecipe(null)}
+            onSimilarDishClick={(id) => {
+              const next = recipes.find((r) => r.id === id);
+              if (next) setOpenRecipe(next);
+            }}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

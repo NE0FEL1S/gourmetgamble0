@@ -1,391 +1,426 @@
-import React, { useState, useEffect } from 'react';
-import recipePhoto from './recipePhotos';
+import React, { useState, useEffect, useCallback } from 'react';
 import Modal from 'react-modal';
-import { auth, db, getUserProfile } from './firebaseConfig';
-import defaultAvatar from './user.png';
+import { Link } from 'react-router-dom';
 import { collection, getDocs, query, where, updateDoc, doc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { useParams, Link } from 'react-router-dom';
+import { auth, db } from './firebaseConfig';
+import recipePhoto from './recipePhotos';
 import AddRecipeModal from './AddRecipeModal';
 import DishDetails from './DishDetails';
+import Icon from './Icon';
+import defaultAvatar from './default-avatar.svg';
 import './Profile.css';
 
-function Profile() {
-  const { userId } = useParams();
-  const [profileUser, setProfileUser] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [profilePicture, setProfilePicture] = useState('');
-  const [recipes, setRecipes] = useState([]);
-  const [favorites, setFavorites] = useState([]);
-  const [following, setFollowing] = useState([]);
-  const [followers, setFollowers] = useState([]);
-  const [selectedRecipe, setSelectedRecipe] = useState(null);
-  const [showFollowing, setShowFollowing] = useState(false);
-  const [showFollowers, setShowFollowers] = useState(false);
-  const [showAddRecipeModal, setShowAddRecipeModal] = useState(false);
-  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [error, setError] = useState('');
+// a cook's users document, found by their auth uid
+async function findUserDoc(uid) {
+  const snap = await getDocs(query(collection(db, 'users'), where('uid', '==', uid)));
+  return snap.empty ? null : snap.docs[0];
+}
+
+async function loadProfile(uid) {
+  const userDoc = await findUserDoc(uid);
+  if (!userDoc) return null;
+  const data = userDoc.data();
+
+  const [recipeSnap, favorites, following, followerSnap] = await Promise.all([
+    getDocs(query(collection(db, 'recipes'), where('userId', '==', uid))),
+    Promise.all((data.favorites || []).map(async (id) => {
+      const recipe = await getDoc(doc(db, 'recipes', id));
+      return recipe.exists() ? { id: recipe.id, ...recipe.data() } : null;
+    })),
+    (data.following || []).length
+      ? getDocs(query(collection(db, 'users'), where('uid', 'in', data.following.slice(0, 30))))
+      : Promise.resolve({ docs: [] }),
+    getDocs(query(collection(db, 'users'), where('following', 'array-contains', uid))),
+  ]);
+
+  return {
+    docId: userDoc.id,
+    uid,
+    name: data.name || data.email || 'Home cook',
+    nickname: data.nickname || '',
+    profilePicture: data.profilePicture || '',
+    recipes: recipeSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    favorites: favorites.filter(Boolean),
+    following: following.docs.map((d) => d.data()),
+    followers: followerSnap.docs.map((d) => d.data()),
+  };
+}
+
+const TABS = [
+  { id: 'recipes', own: 'My recipes', other: 'Recipes' },
+  { id: 'favorites', own: 'Saved', other: 'Saved' },
+  { id: 'followers', own: 'Followers', other: 'Followers' },
+  { id: 'following', own: 'Following', other: 'Following' },
+];
+
+// One profile page for everyone: `uid` is the cook to show; without it, the
+// signed-in cook's own profile.
+export function ProfilePage({ uid: requestedUid, onSignIn }) {
+  const [viewer, setViewer] = useState(undefined); // undefined while auth loads
+  const [viewerFollowing, setViewerFollowing] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [status, setStatus] = useState('loading'); // loading | ready | missing | error
+  const [tab, setTab] = useState('recipes');
+  const [openRecipe, setOpenRecipe] = useState(null);
+  const [showAddRecipe, setShowAddRecipe] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    const fetchProfileData = async (uid) => {
-      try {
-        const userProfile = await getUserProfile(uid);
-        if (userProfile) {
-          setProfileUser({
-            uid: uid,
-            name: userProfile.name || '',
-            email: userProfile.email || '',
-            profilePicture: userProfile.profilePicture || '',
-            nickname: userProfile.nickname || '',
-          });
-          setProfilePicture(userProfile.profilePicture || '');
-
-          // Fetch user recipes
-          const recipeQuery = query(collection(db, 'recipes'), where('userId', '==', uid));
-          const recipeQuerySnapshot = await getDocs(recipeQuery);
-          const userRecipes = recipeQuerySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          setRecipes(userRecipes);
-
-          // Fetch user favorites
-          if (userProfile.favorites) {
-            const favoriteRecipes = [];
-            for (const favoriteId of userProfile.favorites) {
-              const favoriteDoc = await getDoc(doc(db, 'recipes', favoriteId));
-              if (favoriteDoc.exists()) {
-                favoriteRecipes.push({ id: favoriteDoc.id, ...favoriteDoc.data() });
-              }
-            }
-            setFavorites(favoriteRecipes);
-          }
-
-          // Fetch following users
-          if (userProfile.following && userProfile.following.length > 0) {
-            const followingQuery = query(collection(db, 'users'), where('uid', 'in', userProfile.following));
-            const followingSnapshot = await getDocs(followingQuery);
-            const followingUsers = followingSnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
-            setFollowing(followingUsers);
-          } else {
-            setFollowing([]);
-          }
-
-          // Fetch followers
-          fetchFollowers(uid);
-
-        } else {
-          setError('User profile not found.');
-        }
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-        setError('Error fetching user data. Please try again later.');
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setViewer(user ? { uid: user.uid } : null);
+      if (user) {
+        const mine = await findUserDoc(user.uid).catch(() => null);
+        setViewerFollowing(mine?.data().following || []);
+      } else {
+        setViewerFollowing([]);
       }
-    };
+    });
+    return () => unsubscribe();
+  }, []);
 
-    const fetchFollowers = async (uid) => {
-      try {
-        const followersQuery = query(collection(db, 'users'), where('following', 'array-contains', uid));
-        const followersSnapshot = await getDocs(followersQuery);
-        const userFollowers = followersSnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+  const uid = requestedUid || viewer?.uid || null;
+  const isOwn = Boolean(viewer) && viewer.uid === uid;
 
-        // Check if the current user is following each of these followers
-        const updatedFollowers = userFollowers.map(follower => ({
-          ...follower,
-          isFollowing: following.some(followingUser => followingUser.uid === follower.uid)
-        }));
-
-        setFollowers(updatedFollowers);
-      } catch (error) {
-        console.error('Error fetching followers:', error);
-        setError('Error fetching followers. Please try again later.');
-      }
-    };
-
-    if (userId) {
-      fetchProfileData(userId);
-    } else {
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          setCurrentUser(user);
-          fetchProfileData(user.uid);
-        } else {
-          setCurrentUser(null);
-        }
-      });
-    }
-  }, [userId, following]);
-
-  const handleNicknameChange = async (e) => {
-    if (currentUser) {
-      const newNickname = e.target.value;
-      try {
-        const q = query(collection(db, 'users'), where('uid', '==', currentUser.uid));
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-          const userDoc = querySnapshot.docs[0];
-          const userRef = doc(db, 'users', userDoc.id);
-          await updateDoc(userRef, { nickname: newNickname });
-          setProfileUser((prev) => ({ ...prev, nickname: newNickname }));
-          setError('');
-        } else {
-          setError('User document does not exist. Please ensure your user profile is set up correctly.');
-        }
-      } catch (error) {
-        setError('Error updating nickname. Please try again.');
-      }
-    }
-  };
-
-  const handleLogout = async () => {
-    await signOut(auth);
-  };
-
-  const openModal = (recipe) => {
-    setSelectedRecipe(recipe);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedRecipe(null);
-  };
-
-  const handleSimilarDishClick = (id) => {
-    const selected = recipes.find(recipe => recipe.id === id);
-    if (selected) {
-      setSelectedRecipe(selected);
-    }
-  };
-
-  const handleFollow = async (followedUserId) => {
-    if (!currentUser) {
-      setError('You need to be logged in to follow users.');
+  const refresh = useCallback(async () => {
+    if (!uid) {
+      setProfile(null);
       return;
     }
-
     try {
-      const userQuery = query(collection(db, 'users'), where('uid', '==', currentUser.uid));
-      const userSnapshot = await getDocs(userQuery);
-      if (!userSnapshot.empty) {
-        const userDoc = userSnapshot.docs[0];
-        const userData = userDoc.data();
-        let updatedFollowing;
+      const data = await loadProfile(uid);
+      setProfile(data);
+      setStatus(data ? 'ready' : 'missing');
+    } catch (error) {
+      console.error('Error loading profile:', error);
+      setStatus('error');
+    }
+  }, [uid]);
 
-        if (following.some(followingUser => followingUser.uid === followedUserId)) {
-          updatedFollowing = userData.following.filter(id => id !== followedUserId);
-        } else {
-          updatedFollowing = [...userData.following, followedUserId];
-        }
+  useEffect(() => {
+    setStatus('loading');
+    setProfile(null);
+    setTab('recipes');
+    refresh();
+  }, [refresh]);
 
-        await updateDoc(doc(db, 'users', userDoc.id), { following: updatedFollowing });
-        setFollowing(updatedFollowing); // Update the following state
-
-        // Update the followers state
-        setFollowers(prevState => 
-          prevState.map(user => 
-            user.uid === followedUserId ? { ...user, isFollowing: !user.isFollowing } : user
-          )
-        );
-
-      } else {
-        setError('User profile not found.');
-      }
+  const toggleFollow = async (targetUid) => {
+    if (!viewer) return onSignIn?.();
+    try {
+      const mine = await findUserDoc(viewer.uid);
+      if (!mine) return setNotice('We could not find your profile. Try signing out and in again.');
+      const current = mine.data().following || [];
+      const updated = current.includes(targetUid) ? current.filter((id) => id !== targetUid) : [...current, targetUid];
+      await updateDoc(doc(db, 'users', mine.id), { following: updated });
+      setViewerFollowing(updated);
+      refresh();
     } catch (error) {
       console.error('Error following user:', error);
-      setError('Error following user. Please try again later.');
+      setNotice('Could not update who you follow. Please try again.');
     }
   };
 
-  return (
-    <div className="profile-container">
-      {error && <div className="error-bar">{error}</div>}
-      {profileUser ? (
-        <>
-          <div className="profile-header">
-            <img
-              src={profilePicture || defaultAvatar}
-              alt="Profile"
-              className="profile-picture"
-            />
-            <div className="profile-details">
-              <div className="nickname">{profileUser.nickname || 'Nickname'}</div>
-              <div className="name">{profileUser.name}</div>
-              <div className="profile-stats">
-                <span>{recipes.length} Uploads</span>
-                <span onClick={() => setShowFollowers(!showFollowers)}>{followers.length} Followers</span>
-                <span onClick={() => setShowFollowing(!showFollowing)}>{following.length} Following</span>
-              </div>
-              {!userId && (
-                <div className="profile-actions">
-                  <button className="edit-profile-button" onClick={() => setShowEditProfileModal(true)}>Edit Profile</button>
-                  <button onClick={handleLogout} className="logout-button">Logout</button>
-                </div>
-              )}
+  const saveNickname = async (nickname) => {
+    try {
+      await updateDoc(doc(db, 'users', profile.docId), { nickname });
+      setProfile((p) => ({ ...p, nickname }));
+      setShowEdit(false);
+    } catch (error) {
+      console.error('Error updating nickname:', error);
+      return 'Could not save your nickname. Please try again.';
+    }
+    return null;
+  };
+
+  // own profile, signed out
+  if (!requestedUid && viewer === null) {
+    return (
+      <div className="page">
+        <div className="profile-signed-out">
+          <img src={defaultAvatar} alt="" className="avatar profile-avatar" />
+          <h1 className="page-title">Your profile</h1>
+          <p className="page-lede">Sign in to see your recipes, the dishes you saved and the cooks you follow.</p>
+          <button type="button" className="btn btn-primary btn-lg" onClick={onSignIn}>Sign in</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'missing' || status === 'error') {
+    return (
+      <div className="page">
+        <div className="empty-state">
+          <h3>{status === 'missing' ? 'We couldn’t find that cook' : 'This profile didn’t load'}</h3>
+          <p>{status === 'missing' ? 'The link may be old, or the account was removed.' : 'Check your connection and try again.'}</p>
+          <Link to="/community" className="btn btn-dark empty-action">Back to Community</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="page-band">
+        <div className="page-band-inner">
+          <div className="profile-head">
+            <div className="skeleton profile-avatar" style={{ borderRadius: '50%' }} />
+            <div className="profile-id">
+              <div className="skeleton" style={{ height: 44, width: 280 }} />
+              <div className="skeleton" style={{ height: 18, width: 180, marginTop: 12 }} />
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
 
-          <div className="upload-recipe-button-container">
-            <button className="upload-recipe-button" onClick={() => setShowAddRecipeModal(true)}>Upload Recipe</button>
-          </div>
+  const viewerFollowsThem = viewerFollowing.includes(profile.uid);
+  const counts = {
+    recipes: profile.recipes.length,
+    favorites: profile.favorites.length,
+    followers: profile.followers.length,
+    following: profile.following.length,
+  };
+  const firstName = profile.name.split(' ')[0];
 
-          <h2>Saved Recipes</h2>
-          <div className="recipes-container-profile">
-            {favorites.map(recipe => (
-              <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
-                <p>{recipe.nameOfDish}</p>
-              </div>
-            ))}
-          </div>
+  const people = tab === 'followers' ? profile.followers : profile.following;
+  const recipes = tab === 'favorites' ? profile.favorites : profile.recipes;
 
-          <h2>My Recipes</h2>
-          <div className="recipes-container-profile">
-            {recipes.map(recipe => (
-              <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
-                <p>{recipe.nameOfDish}</p>
-              </div>
-            ))}
-          </div>
-
-          {showFollowing && (
+  return (
+    <div className="profile-page">
+      <div className="page-band">
+      <div className="page-band-inner">
+      <header className="profile-head">
+        <img src={profile.profilePicture || defaultAvatar} alt="" className="avatar profile-avatar" />
+        <div className="profile-id">
+          <h1 className="profile-name">{profile.name}</h1>
+          {profile.nickname && <p className="profile-nickname">“{profile.nickname}”</p>}
+          <p className="profile-stats">
+            <span><strong>{counts.recipes}</strong> {counts.recipes === 1 ? 'recipe' : 'recipes'}</span>
+            <span><strong>{counts.followers}</strong> {counts.followers === 1 ? 'follower' : 'followers'}</span>
+            <span><strong>{counts.following}</strong> following</span>
+          </p>
+        </div>
+        <div className="profile-actions">
+          {isOwn ? (
             <>
-              <h2>Following ({following.length})</h2>
-              {following.length > 0 ? (
-                <div className="recipes-container-profile">
-                  {following.map(user => (
-                    <div key={user.uid} className="recipe-card">
-                      <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
-                        <p className="Username">{user.name}</p>
-                      </Link>
-                      <button className="follow-button" onClick={() => handleFollow(user.uid)}>
-                        Unfollow
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p>You are not following anyone yet.</p>
-              )}
+              <button type="button" className="btn btn-primary" onClick={() => setShowAddRecipe(true)}>
+                <Icon name="plus" size={18} /> Share a recipe
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setShowEdit(true)}>
+                <Icon name="pencil" size={16} /> Edit profile
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => signOut(auth)}>
+                <Icon name="logOut" size={18} /> Sign out
+              </button>
             </>
+          ) : (
+            <button
+              type="button"
+              className={`btn ${viewerFollowsThem ? 'btn-secondary' : 'btn-dark'}`}
+              aria-pressed={viewerFollowsThem}
+              onClick={() => toggleFollow(profile.uid)}
+            >
+              {viewerFollowsThem ? <><Icon name="check" size={16} /> Following</> : `Follow ${firstName}`}
+            </button>
           )}
+        </div>
+      </header>
+      </div>
+      </div>
 
-          {showFollowers && (
-            <>
-              <h2>Followers ({followers.length})</h2>
-              {followers.length > 0 ? (
-                <div className="recipes-container-profile">
-                  {followers.map(user => (
-                    <div key={user.uid} className="recipe-card">
-                      <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
-                        <p>{user.name}</p>
-                      </Link>
-                      <button className="follow-button" onClick={() => handleFollow(user.uid)}>
-                        {user.isFollowing ? 'Unfollow' : 'Follow'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p>You don't have any followers yet.</p>
-              )}
-            </>
-          )}
+      <div className="page profile">
+      {notice && <p className="form-error" role="alert">{notice}</p>}
 
-          <Modal
-            isOpen={isModalOpen}
-            onRequestClose={closeModal}
-            contentLabel="Recipe Details"
-            style={{
-              overlay: {
-                backgroundColor: 'rgba(0, 0, 0, 0.75)',
-              },
-              content: {
-                top: '50%',
-                left: '50%',
-                right: 'auto',
-                bottom: 'auto',
-                marginRight: '-50%',
-                transform: 'translate(-50%, -50%)',
-                maxWidth: '90%',
-                maxHeight: '90%',
-                padding: '0px',
-                borderRadius: '20px',
-              },
-            }}
+      <div className="profile-tabs" role="tablist" aria-label="Profile sections">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            className={`feed-tab${tab === t.id ? ' is-on' : ''}`}
+            onClick={() => setTab(t.id)}
           >
-            {selectedRecipe && (
-              <DishDetails
-                recipe={selectedRecipe}
-                closeModal={closeModal}
-                onSimilarDishClick={handleSimilarDishClick}
-              />
-            )}
-          </Modal>
+            {isOwn ? t.own : t.other}
+            <span className="tab-count">{counts[t.id]}</span>
+          </button>
+        ))}
+      </div>
 
+      <div className="profile-panel" role="tabpanel">
+        {(tab === 'recipes' || tab === 'favorites') && (
+          recipes.length ? (
+            <div className="recipe-grid">
+              {recipes.map((recipe) => (
+                <button key={recipe.id} type="button" className="recipe-tile" onClick={() => setOpenRecipe(recipe)}>
+                  <div className="photo-frame">
+                    <img src={recipePhoto(recipe)} alt="" loading="lazy" decoding="async" />
+                  </div>
+                  <span className="recipe-tile-name">{recipe.nameOfDish}</span>
+                  <span className="recipe-tile-meta">{recipe.origin}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              {tab === 'recipes' ? (
+                <>
+                  <h3>{isOwn ? 'No recipes shared yet' : `${firstName} hasn’t shared a recipe yet`}</h3>
+                  {isOwn && <p>Share one and it lands here and in everyone’s ingredient matches.</p>}
+                  {isOwn && (
+                    <button type="button" className="btn btn-primary empty-action" onClick={() => setShowAddRecipe(true)}>
+                      Share a recipe
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <h3>{isOwn ? 'Nothing saved yet' : `${firstName} hasn’t saved any recipes`}</h3>
+                  {isOwn && <p>Open any recipe and choose “Save to favourites” to keep it here.</p>}
+                </>
+              )}
+            </div>
+          )
+        )}
+
+        {(tab === 'followers' || tab === 'following') && (
+          people.length ? (
+            <ul className="people-grid">
+              {people.map((person) => {
+                const followsThem = viewerFollowing.includes(person.uid);
+                const isViewer = viewer && person.uid === viewer.uid;
+                return (
+                  <li key={person.uid} className="person">
+                    <Link to={`/profile/${person.uid}`} className="person-link">
+                      <img src={person.profilePicture || defaultAvatar} alt="" className="avatar avatar-md" />
+                      <span>{person.name || 'Home cook'}</span>
+                    </Link>
+                    {viewer && !isViewer && (
+                      <button
+                        type="button"
+                        className={`btn ${followsThem ? 'btn-secondary' : 'btn-dark'} follow-btn`}
+                        aria-pressed={followsThem}
+                        onClick={() => toggleFollow(person.uid)}
+                      >
+                        {followsThem ? 'Following' : 'Follow'}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="empty-state">
+              <h3>
+                {tab === 'followers'
+                  ? (isOwn ? 'No followers yet' : `No one follows ${firstName} yet`)
+                  : (isOwn ? 'You’re not following anyone yet' : `${firstName} isn’t following anyone yet`)}
+              </h3>
+              {isOwn && tab === 'following' && (
+                <Link to="/community" className="btn btn-dark empty-action">Find cooks in Community</Link>
+              )}
+            </div>
+          )
+        )}
+      </div>
+      </div>
+
+      <Modal
+        isOpen={!!openRecipe}
+        onRequestClose={() => setOpenRecipe(null)}
+        contentLabel={openRecipe ? openRecipe.nameOfDish : 'Recipe'}
+        className="gg-modal gg-modal-wide"
+        overlayClassName="gg-overlay"
+      >
+        {openRecipe && (
+          <DishDetails
+            recipe={openRecipe}
+            closeModal={() => setOpenRecipe(null)}
+            onSimilarDishClick={async (id) => {
+              const snap = await getDoc(doc(db, 'recipes', id));
+              if (snap.exists()) setOpenRecipe({ id: snap.id, ...snap.data() });
+            }}
+          />
+        )}
+      </Modal>
+
+      {isOwn && (
+        <>
           <AddRecipeModal
-            showModal={showAddRecipeModal}
-            setShowModal={setShowAddRecipeModal}
-            onAddRecipe={(added) => setRecipes((prev) => [...prev, added])}
+            showModal={showAddRecipe}
+            setShowModal={setShowAddRecipe}
+            onAddRecipe={(added) => setProfile((p) => ({ ...p, recipes: [...p.recipes, added] }))}
+            onSignIn={onSignIn}
           />
           <EditProfileModal
-            showModal={showEditProfileModal}
-            setShowModal={setShowEditProfileModal}
-            profilePicture={profilePicture}
-            handleNicknameChange={handleNicknameChange}
-            profileUser={profileUser}
+            isOpen={showEdit}
+            onClose={() => setShowEdit(false)}
+            profile={profile}
+            onSave={saveNickname}
           />
         </>
-      ) : (
-        <div className="profile-signed-out">
-          <h2>Your profile</h2>
-          <p>Sign in with the button at the top right to see your recipes, favourites and the cooks you follow.</p>
-        </div>
       )}
     </div>
   );
 }
 
-function EditProfileModal({
-  showModal,
-  setShowModal,
-  profilePicture,
-  handleNicknameChange,
-  profileUser,
-}) {
-  if (!showModal) return null;
+function EditProfileModal({ isOpen, onClose, profile, onSave }) {
+  const [nickname, setNickname] = useState(profile.nickname);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setNickname(profile.nickname);
+      setError('');
+    }
+  }, [isOpen, profile.nickname]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const problem = await onSave(nickname.trim());
+    setSaving(false);
+    if (problem) setError(problem);
+  };
 
   return (
-    <div className="modalBackground">
-      <div className="modalContainer">
-        <h2>Edit Profile</h2>
-        <div className="profile-edit">
-          <img
-            src={profilePicture || defaultAvatar}
-            alt="Profile"
-            className="profile-picture-edit"
-          />
+    <Modal isOpen={isOpen} onRequestClose={onClose} contentLabel="Edit profile" className="gg-modal" overlayClassName="gg-overlay">
+      <button type="button" className="icon-btn gg-modal-close" onClick={onClose} aria-label="Close">
+        <Icon name="x" />
+      </button>
+      <h2 className="gg-modal-title">Edit profile</h2>
+      <form className="edit-profile" onSubmit={submit}>
+        <div className="edit-profile-photo">
+          <img src={profile.profilePicture || defaultAvatar} alt="" className="avatar" />
           {/* Firebase Storage no longer serves this project on the free plan,
               so a new picture could not be saved. Said plainly instead of
               letting the upload fail. */}
-          <p className="upload-paused">Profile picture uploads are paused for now.</p>
-          <h2 className="nickname">Nickname</h2>
-          <input
-            type="text"
-            id="nickname"
-            placeholder="Set Nickname"
-            defaultValue={profileUser.nickname}
-            onBlur={handleNicknameChange}
-          />
-          <div className="button-container">
-            <button onClick={() => setShowModal(false)} className="button save-button">Done</button>
-            <button onClick={() => setShowModal(false)} className="button closeModalButton">Close</button>
-          </div>
+          <p>Photo uploads are paused for now. Your current picture stays.</p>
         </div>
-      </div>
-    </div>
+        <div>
+          <label className="field-label" htmlFor="nickname">Nickname</label>
+          <input
+            id="nickname"
+            className="field"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="What should other cooks call you?"
+            maxLength={40}
+          />
+        </div>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="edit-profile-actions">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
-export default Profile;
+export default function Profile({ onSignIn }) {
+  return <ProfilePage onSignIn={onSignIn} />;
+}

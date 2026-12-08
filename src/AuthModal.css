@@ -1,128 +1,60 @@
-/* Existing CSS */
+.auth { width: min(460px, 100%); }
 
-.modal-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.auth-back {
+  margin: -8px 0 12px -12px;
+  min-height: 36px;
+  font-size: 14px;
 }
 
-.modal-container {
-  background: radial-gradient(circle at center, #7FFA74 0%, #B9F8B4 78%);
-  padding: 20px;
-  border-radius: 8px;
-  width: 400px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: inter;
-}
+.auth-google img { flex: none; }
 
-.LSHeader {
-  margin-bottom: 0px;
-}
-
-.LSSubText {
-  margin-top: 5px;
-  margin-bottom: 50px;
-}
-
-.Ainput {
-  margin-bottom: 10px;
-  padding: 10px;
-  width: 96%;
-  font-size: 16px;
-  border-radius: 10px;
-  border-color: #E0E0E0;
-}
-
-.select {
-  margin-bottom: 10px;
-  padding: 10px;
-  width: 100%;
-  font-size: 16px;
-  border-radius: 10px;
-  border-color: #E0E0E0;
-}
-
-.button-container {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.Sbutton {
-  padding: 10px;
-  background-color: #ff9800;
-  border: none;
-  cursor: pointer;
-  border-radius: 10px;
-  border-color: #E0E0E0;
-  width: 48%;
-}
-
-.google-button {
-  padding: 10px;
-  background-color: White;
-  border-radius: 10px;
-  border-color: #E0E0E0;
-  cursor: pointer;
-  width: 100%;
-  color: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-  margin-top: 15px;
-}
-
-/* "or login with", with a rule either side that stops short of the words */
-.GoogleLoginText {
-  margin-top: 20px;
-  width: 100%;
+.auth-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--gg-green-soft);
+  margin: 20px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
-
-.GoogleLoginText::before,
-.GoogleLoginText::after {
-  content: '';
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
   flex: 1;
   height: 1px;
-  background-color: rgba(20, 53, 1, 0.3);
+  background: var(--sage-300);
 }
 
-.google-button img.google-logo {
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-form .btn-primary { margin-top: 4px; }
+
+.auth-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.success-message {
-  color: green;
-  margin-top: 20px;
-}
-
-.error-message {
-  color: red;
-  margin-top: 20px;
-}
-
-
-/* a button that reads as a link: it opens a dialog, it does not navigate */
-.link-button {
-  background: none;
-  border: none;
+.auth-link {
   padding: 0;
-  font: inherit;
-  color: #0d6efd;
+  border: none;
+  background: none;
+  color: var(--green-900);
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: underline;
-  cursor: pointer;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.auth-link:hover { color: var(--green-700); }
+
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-soft);
 }

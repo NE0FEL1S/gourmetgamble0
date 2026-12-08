@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Cook">
+  <rect width="256" height="256" fill="#e2ebd6"/>
+  <circle cx="128" cy="104" r="44" fill="#35601a"/>
+  <path d="M44 236c8-46 42-74 84-74s76 28 84 74" fill="#35601a"/>
+</svg>

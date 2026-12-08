@@ -1,70 +1,55 @@
-# Getting Started with Create React App
+# Gourmet Gamble
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**Parlay your ingredients. Stake your meals.** Pick what's already in your kitchen, and Gourmet Gamble ranks the recipes that use the most of it.
 
-## Available Scripts
+Live: [gourmetgamble0.vercel.app](https://gourmetgamble0.vercel.app)
 
-In the project directory, you can run:
+![Home: three ingredients picked, the slip counting the recipes that use them](docs/screenshots/home.webp)
 
-### `npm start`
+## What it does
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Ingredient match.** Tap the ingredients you have. Your picks collect on a slip, and recipes re-rank live: the ones that use all of them first, then the closest matches.
+- **Recipe book.** Browse every recipe by cuisine, search by dish or ingredient, and open the recipe of the day.
+- **Dish pages.** Photo or video, ingredients, measurements, numbered steps, star ratings, saving to favourites, and similar dishes to cook next.
+- **Community feed.** Post, like and comment, edit or delete your own posts, and follow other cooks.
+- **Profiles.** Your recipes, saved dishes, followers and following, for you and for any other cook.
+- **Accounts.** Email sign-up and sign-in, password reset, and Google sign-in.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Recipes | Dish details | Community |
+| --- | --- | --- |
+| ![Recipe book](docs/screenshots/recipes.webp) | ![Dish details](docs/screenshots/dish.webp) | ![Community feed](docs/screenshots/community.webp) |
 
-### `npm test`
+## Tech stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- React 18 (Create React App), React Router 6
+- Firebase: Cloud Firestore for recipes, posts and profiles, and Firebase Authentication (email and Google)
+- react-modal, react-player, date-fns
+- Hosted on Vercel
 
-### `npm run build`
+## Run it locally
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start        # http://localhost:3000
+npm test         # smoke test
+npm run build    # production build
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The Firebase web config lives in `src/firebaseConfig.js`; no environment variables are needed.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Team
 
-### `npm run eject`
+Built in 2024 as a class project (MSAD / CPE340, Cebu Institute of Technology University).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+| | Role |
+| --- | --- |
+| Khent Lloyd A. Cases | Frontend and backend developer |
+| Keith Harvey P. Angel | Web designer and frontend developer |
+| Elaisha Mae M. Arias | UI/UX designer |
+| Arbien M. Armenion | Tester and data manager |
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+In 2026, Arbien reworked it for this portfolio version: a full redesign of every page, bug fixes, cleanup, and the Vercel deployment.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Photo credits
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Six recipe photos are free stock images; see [src/assets/recipes/CREDITS.md](src/assets/recipes/CREDITS.md). Every other dish photo was uploaded by the app's users.

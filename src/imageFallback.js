@@ -9,11 +9,11 @@
 //   - photos attached to community posts are hidden (the text carries the post)
 //   - everything else gets a neutral "Photo unavailable" plate
 // `error` does not bubble, so the listener runs in the capture phase.
-import defaultAvatar from './user.png';
+import defaultAvatar from './default-avatar.svg';
 import dishPlaceholder from './dish-placeholder.svg';
 
 const isAvatar = (img) =>
-  img.alt === 'Profile' || /profile/i.test(img.className);
+  img.alt === 'Profile' || /profile|avatar/i.test(img.className);
 
 // Some dead links still "load": the server answers 404 but sends a picture
 // anyway, so no error event ever fires. Google sends a 1x1 transparent GIF
@@ -36,7 +36,7 @@ const useFallback = (img) => {
     // shows the whole plate instead of a blown-up crop of its label
     img.src = dishPlaceholder;
     img.style.objectFit = 'contain';
-    img.style.backgroundColor = '#f6e3b8';
+    img.style.backgroundColor = '#eef3e7';
   }
 };
 
