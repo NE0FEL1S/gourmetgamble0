@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import recipePhoto from './recipePhotos';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import Modal from 'react-modal';
@@ -7,7 +8,6 @@ import DishDetails from './DishDetails';
 import RecipeSlideshow from './RecipeSlideshow';
 import IngredientList from './IngredientList';
 import SplashScreen from './SplashScreen';
-import { dishPlaceholder } from './imageFallback';
 import heroPlatter from './assets/hero-platter.webp';
 import './Home.css';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
@@ -234,7 +234,7 @@ function Home() {
                         }}
                       >
                         <h2>{recipe.nameOfDish}</h2>
-                        <img loading="lazy" decoding="async" src={recipe.photo || dishPlaceholder} alt={recipe.nameOfDish} className="filtered-recipe-photo" />
+                        <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="filtered-recipe-photo" />
                         <IngredientList ingredients={recipe.ingredients} />
                       </div>
                     ))}
@@ -272,7 +272,7 @@ function Home() {
               {(isMobile ? [...recipes, ...recipes] : recipes).map((recipe, index) => (
                 <div key={index} className="recipe-card">
                   <h2>{recipe.nameOfDish}</h2>
-                  <img loading="lazy" decoding="async" src={recipe.photo || dishPlaceholder} alt={recipe.nameOfDish} className="recipe-photo" />
+                  <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
                   <IngredientList ingredients={recipe.ingredients} />
                 </div>
               ))}

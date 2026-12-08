@@ -1,5 +1,6 @@
 // StalkProfile.js
 import React, { useState, useEffect } from 'react';
+import recipePhoto from './recipePhotos';
 import Modal from 'react-modal';
 import { db, getUserProfile } from './firebaseConfig';
 import { collection, getDocs, query, where, updateDoc, doc, getDoc } from 'firebase/firestore';
@@ -198,7 +199,7 @@ function StalkProfile() {
           <div className="recipes-container-profile">
             {recipes.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => handleRecipeClick(recipe)}>
-                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -208,7 +209,7 @@ function StalkProfile() {
           <div className="recipes-container-profile">
             {favorites.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => handleRecipeClick(recipe)}>
-                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}

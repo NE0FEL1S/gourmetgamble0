@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import recipePhoto from './recipePhotos';
 import Modal from 'react-modal';
 import { auth, db, getUserProfile } from './firebaseConfig';
 import defaultAvatar from './user.png';
@@ -230,7 +231,7 @@ function Profile() {
           <div className="recipes-container-profile">
             {favorites.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -240,7 +241,7 @@ function Profile() {
           <div className="recipes-container-profile">
             {recipes.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipePhoto(recipe)} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}

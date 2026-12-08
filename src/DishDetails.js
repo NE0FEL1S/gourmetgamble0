@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import recipePhoto from './recipePhotos';
 import { collection, getDocs, doc, updateDoc, query, where } from 'firebase/firestore';
 import { db, auth } from './firebaseConfig';
 import ReactPlayer from 'react-player';
@@ -213,7 +214,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           <div className="main-image-container">
             <div className="main-image-wrapper">
               {mainDisplay === 'photo' && (
-                <img src={recipe.photo || dishPlaceholder} alt="Main dish" className="main-dish-image" />
+                <img src={recipePhoto(recipe)} alt="Main dish" className="main-dish-image" />
               )}
               {mainDisplay === 'video' && recipe.video && (
                 <ReactPlayer url={recipe.video} playing={isPlaying} controls width="100%" />
@@ -222,7 +223,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           </div>
           <div className="thumbnail-container">
             <div className="thumbnail" onClick={() => handleDisplayChange('photo')}>
-              <img src={recipe.photo || dishPlaceholder} alt="Dish thumbnail" className="thumbnail-image" />
+              <img src={recipePhoto(recipe)} alt="Dish thumbnail" className="thumbnail-image" />
             </div>
             {recipe.video && (
               <div className="thumbnail" onClick={() => handleDisplayChange('video')}>
@@ -265,7 +266,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           {similarDishes.map((dish, index) => (
             <SimilarDishCard
               key={index}
-              imageSrc={dish.photo || dishPlaceholder}
+              imageSrc={recipePhoto(dish)}
               title={dish.nameOfDish}
               onClick={() => handleSimilarDishClick(dish.id)}
             />

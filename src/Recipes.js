@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import recipePhoto from './recipePhotos';
 import Modal from 'react-modal';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import DishDetails from './DishDetails';
-import { dishPlaceholder } from './imageFallback';
 import './Recipes.css';  // Make sure to import your new CSS file
 
 function Recipes() {
@@ -65,7 +65,7 @@ function Recipes() {
       {recipeOfTheDay && (
         <div className="recipe-of-the-day" onClick={() => openModal(recipeOfTheDay)}>
           <img
-            src={recipeOfTheDay.photo || 'placeholder-image-url.jpg'}
+            src={recipePhoto(recipeOfTheDay)}
             alt={recipeOfTheDay.nameOfDish}
             className="recipe-image"
           />
@@ -96,7 +96,7 @@ function Recipes() {
                 onClick={() => openModal(recipe)}
               >
                 <img loading="lazy" decoding="async"
-                  src={recipe.photo || dishPlaceholder}
+                  src={recipePhoto(recipe)}
                   alt={recipe.nameOfDish}
                   className="recipe-card-image"
                 />
