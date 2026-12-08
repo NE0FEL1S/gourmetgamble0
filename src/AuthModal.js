@@ -78,7 +78,15 @@ const AuthModal = ({ showModal, setShowModal }) => {
         setSuccessMessage('');
       }, 2000);
     } catch (error) {
-      setErrorMessage('Error logging in with Google: ' + error.message);
+      // Firebase only allows Google sign-in from domains its owner has
+      // approved; on a new address that fails until the domain is added.
+      if (error.code === 'auth/unauthorized-domain') {
+        setErrorMessage('Google sign-in is not available on this address yet. Please use email and password.');
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        setErrorMessage('');
+      } else {
+        setErrorMessage('Error logging in with Google: ' + error.message);
+      }
     }
   };
 
@@ -152,7 +160,7 @@ const AuthModal = ({ showModal, setShowModal }) => {
           </button>
           {!isSignUp && (
             <p className="mt-3">
-              <a href="#" onClick={handlePasswordResetShow}>Forgot Password?</a>
+              <button type="button" className="link-button" onClick={handlePasswordResetShow}>Forgot Password?</button>
             </p>
           )}
           <button className="Sbutton" onClick={() => setShowModal(false)}>Cancel</button>

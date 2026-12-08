@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useNavigate, useLocation } from 'react-router-dom';
 import Home from './Home';
 import Recipes from './Recipes';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
@@ -9,7 +9,6 @@ import Community from './Community';
 import Profile from './Profile';
 import StalkProfile from './StalkProfile';
 import ContactUsModal from './ContactUsModal';
-import AddRecipeModal from './AddRecipeModal';
 import { collection, getDocs } from 'firebase/firestore';
 import { db, auth, getUserProfile } from './firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -22,7 +21,6 @@ function App() {
   const [showAboutUsModal, setShowAboutUsModal] = useState(false);
   const [showContactUsModal, setShowContactUsModal] = useState(false);
   const [recipes, setRecipes] = useState([]);
-  const [showAddRecipeModal, setShowAddRecipeModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [profilePicture, setProfilePicture] = useState(defaultProfilePicture);
 
@@ -51,10 +49,6 @@ function App() {
     };
   }, []);
 
-  const handleAddRecipe = (newRecipe) => {
-    setRecipes([...recipes, newRecipe]);
-  };
-
   return (
     <Router>
       <AppContent
@@ -67,9 +61,6 @@ function App() {
         showContactUsModal={showContactUsModal}
         setShowContactUsModal={setShowContactUsModal}
         recipes={recipes}
-        handleAddRecipe={handleAddRecipe}
-        showAddRecipeModal={showAddRecipeModal}
-        setShowAddRecipeModal={setShowAddRecipeModal}
         currentUser={currentUser}
         profilePicture={profilePicture}
       />
@@ -82,22 +73,25 @@ function AppContent({
   showAuthModal, setShowAuthModal,
   showAboutUsModal, setShowAboutUsModal,
   showContactUsModal, setShowContactUsModal,
-  recipes, handleAddRecipe, showAddRecipeModal, setShowAddRecipeModal,
+  recipes,
   currentUser, profilePicture
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // marks the nav item for the page on screen, for sighted and screen-reader users
+  const current = (path) => (pathname === path ? 'page' : undefined);
 
   return (
-    <div>
+    <div className="app-shell">
       <nav className="nav-bar">
         <div className="nav-items-center">
-          <button className="nav-item" onClick={() => navigate('/')}>
+          <button className="nav-item" aria-current={current('/')} onClick={() => navigate('/')}>
             Home
           </button>
-          <button className="nav-item" onClick={() => navigate('/recipes')}>
+          <button className="nav-item" aria-current={current('/recipes')} onClick={() => navigate('/recipes')}>
             Recipes
           </button>
-          <button className="nav-item" onClick={() => navigate('/community')}>
+          <button className="nav-item" aria-current={current('/community')} onClick={() => navigate('/community')}>
             Community
           </button>
         </div>
@@ -127,12 +121,6 @@ function AppContent({
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/:userId" element={<StalkProfile />} />
       </Routes>
-
-      <AddRecipeModal
-        showModal={showAddRecipeModal}
-        setShowModal={setShowAddRecipeModal}
-        onAddRecipe={handleAddRecipe}
-      />
 
       <PrivacyPolicyModal showModal={showPrivacyModal} setShowModal={setShowPrivacyModal} />
       <AuthModal showModal={showAuthModal} setShowModal={setShowAuthModal} />

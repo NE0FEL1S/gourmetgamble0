@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import Modal from 'react-modal';
-import { auth, db, getUserProfile, uploadProfilePicture } from './firebaseConfig';
+import { auth, db, getUserProfile } from './firebaseConfig';
+import defaultAvatar from './user.png';
 import { collection, getDocs, query, where, updateDoc, doc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import AddRecipeModal from './AddRecipeModal';
 import DishDetails from './DishDetails';
 import './Profile.css';
 
 function Profile() {
   const { userId } = useParams();
-  const navigate = useNavigate();
   const [profileUser, setProfileUser] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [profilePicture, setProfilePicture] = useState('');
-  const [newProfilePicture, setNewProfilePicture] = useState(null);
   const [recipes, setRecipes] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [following, setFollowing] = useState([]);
@@ -114,37 +113,6 @@ function Profile() {
     }
   }, [userId, following]);
 
-  const handleProfilePictureChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setNewProfilePicture(URL.createObjectURL(file));
-    }
-  };
-
-  const handleSaveProfilePicture = async () => {
-    if (newProfilePicture && currentUser) {
-      const file = document.querySelector('input[type="file"]').files[0];
-      try {
-        const url = await uploadProfilePicture(file, currentUser.uid);
-        const q = query(collection(db, 'users'), where('uid', '==', currentUser.uid));
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-          const userDoc = querySnapshot.docs[0];
-          const userRef = doc(db, 'users', userDoc.id);
-          await updateDoc(userRef, { profilePicture: url });
-          setProfilePicture(url);
-          setProfileUser((prev) => ({ ...prev, profilePicture: url }));
-          setNewProfilePicture(null);
-          setError('');
-        } else {
-          setError('User document does not exist. Please ensure your user profile is set up correctly.');
-        }
-      } catch (error) {
-        setError('Error uploading profile picture. Please try again.');
-      }
-    }
-  };
-
   const handleNicknameChange = async (e) => {
     if (currentUser) {
       const newNickname = e.target.value;
@@ -217,7 +185,6 @@ function Profile() {
           )
         );
 
-        console.log('Follow action successful:', followedUserId);
       } else {
         setError('User profile not found.');
       }
@@ -234,7 +201,7 @@ function Profile() {
         <>
           <div className="profile-header">
             <img
-              src={profilePicture || 'default-profile.png'}
+              src={profilePicture || defaultAvatar}
               alt="Profile"
               className="profile-picture"
             />
@@ -263,7 +230,7 @@ function Profile() {
           <div className="recipes-container-profile">
             {favorites.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -273,7 +240,7 @@ function Profile() {
           <div className="recipes-container-profile">
             {recipes.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => openModal(recipe)}>
-                <img src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -287,7 +254,7 @@ function Profile() {
                   {following.map(user => (
                     <div key={user.uid} className="recipe-card">
                       <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || 'default-profile.png'} alt="Profile" className="profile-picture" />
+                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
                         <p className="Username">{user.name}</p>
                       </Link>
                       <button className="follow-button" onClick={() => handleFollow(user.uid)}>
@@ -310,7 +277,7 @@ function Profile() {
                   {followers.map(user => (
                     <div key={user.uid} className="recipe-card">
                       <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || 'default-profile.png'} alt="Profile" className="profile-picture" />
+                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
                         <p>{user.name}</p>
                       </Link>
                       <button className="follow-button" onClick={() => handleFollow(user.uid)}>
@@ -356,20 +323,24 @@ function Profile() {
             )}
           </Modal>
 
-          <AddRecipeModal showModal={showAddRecipeModal} setShowModal={setShowAddRecipeModal} />
+          <AddRecipeModal
+            showModal={showAddRecipeModal}
+            setShowModal={setShowAddRecipeModal}
+            onAddRecipe={(added) => setRecipes((prev) => [...prev, added])}
+          />
           <EditProfileModal
             showModal={showEditProfileModal}
             setShowModal={setShowEditProfileModal}
             profilePicture={profilePicture}
-            newProfilePicture={newProfilePicture}
-            handleProfilePictureChange={handleProfilePictureChange}
-            handleSaveProfilePicture={handleSaveProfilePicture}
             handleNicknameChange={handleNicknameChange}
             profileUser={profileUser}
           />
         </>
       ) : (
-        <p>Please log in to view your profile.</p>
+        <div className="profile-signed-out">
+          <h2>Your profile</h2>
+          <p>Sign in with the button at the top right to see your recipes, favourites and the cooks you follow.</p>
+        </div>
       )}
     </div>
   );
@@ -379,9 +350,6 @@ function EditProfileModal({
   showModal,
   setShowModal,
   profilePicture,
-  newProfilePicture,
-  handleProfilePictureChange,
-  handleSaveProfilePicture,
   handleNicknameChange,
   profileUser,
 }) {
@@ -393,14 +361,14 @@ function EditProfileModal({
         <h2>Edit Profile</h2>
         <div className="profile-edit">
           <img
-            src={newProfilePicture || profilePicture || 'default-profile.png'}
+            src={profilePicture || defaultAvatar}
             alt="Profile"
             className="profile-picture-edit"
           />
-          <label htmlFor="file-upload" className="custom-file-upload">
-            Choose File
-          </label>
-          <input id="file-upload" type="file" accept="image/*" onChange={handleProfilePictureChange} />
+          {/* Firebase Storage no longer serves this project on the free plan,
+              so a new picture could not be saved. Said plainly instead of
+              letting the upload fail. */}
+          <p className="upload-paused">Profile picture uploads are paused for now.</p>
           <h2 className="nickname">Nickname</h2>
           <input
             type="text"
@@ -410,7 +378,7 @@ function EditProfileModal({
             onBlur={handleNicknameChange}
           />
           <div className="button-container">
-            <button onClick={handleSaveProfilePicture} className="button save-button">Save</button>
+            <button onClick={() => setShowModal(false)} className="button save-button">Done</button>
             <button onClick={() => setShowModal(false)} className="button closeModalButton">Close</button>
           </div>
         </div>

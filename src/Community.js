@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { collection, addDoc, updateDoc, doc, onSnapshot, getDoc, deleteDoc, getDocs, query, where } from 'firebase/firestore';
-import { db, auth, getUserProfile, uploadPostPhoto } from './firebaseConfig';
+import { db, auth, getUserProfile } from './firebaseConfig';
+import { isVisiblePost, visibleComments as realComments, withoutDuplicates } from './hiddenContent';
 import { onAuthStateChanged } from 'firebase/auth';
 import { formatDistanceToNow } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -54,14 +55,12 @@ const sortComments = (comments) => {
 function Community() {
   const [posts, setPosts] = useState([]);
   const [newPost, setNewPost] = useState('');
-  const [newPostPhoto, setNewPostPhoto] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [whoToFollow, setWhoToFollow] = useState([]);
   const [following, setFollowing] = useState([]);
   const [error, setError] = useState('');
-  const [commentVisibility, setCommentVisibility] = useState({});
   const [mostLikedPosts, setMostLikedPosts] = useState([]);
   const [visibleComments, setVisibleComments] = useState({});
   const [commentInputVisibility, setCommentInputVisibility] = useState({});
@@ -70,12 +69,13 @@ function Community() {
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, 'posts'), (snapshot) => {
-      const postsData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        likes: [],
-        ...doc.data(),
-      }));
-      const sortedPosts = sortPosts(postsData);
+      const postsData = snapshot.docs
+        .map(doc => {
+          const data = { id: doc.id, likes: [], ...doc.data() };
+          return { ...data, comments: realComments(data.comments) };
+        })
+        .filter(isVisiblePost);
+      const sortedPosts = withoutDuplicates(sortPosts(postsData));
       setPosts(sortedPosts);
       setMostLikedPosts(getTopPostsWithMostLikes(sortedPosts, 5));
     });
@@ -107,6 +107,8 @@ function Community() {
       unsubscribe();
       authUnsubscribe();
     };
+    // subscribes once on mount; the fetch helpers are declared below and are stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchWhoToFollow = useCallback(async (currentUserId) => {
@@ -147,7 +149,6 @@ function Community() {
       const userSnapshot = await getDocs(userQuery);
       if (!userSnapshot.empty) {
         const userDoc = userSnapshot.docs[0];
-        const userData = userDoc.data();
         let updatedFollowing;
         if (following.includes(followedUserId)) {
           updatedFollowing = following.filter(id => id !== followedUserId);
@@ -158,7 +159,6 @@ function Community() {
         await updateDoc(doc(db, 'users', userDoc.id), { following: updatedFollowing });
         setFollowing(updatedFollowing);
 
-        console.log('Follow action successful:', followedUserId);
       } else {
         setError('User profile not found.');
       }
@@ -168,21 +168,16 @@ function Community() {
     }
   };
 
-  const handlePostPhotoChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setNewPostPhoto(file);
-    }
-  };
-
+  // Photo uploads are off: Firebase Storage no longer serves this project on
+  // the free plan, so an attached photo would fail to upload and the post
+  // with it. Posts are text only until storage is back.
   const handleAddPost = async () => {
-    if (newPost.trim() && currentUser) {
-      let photoURL = null;
-      if (newPostPhoto) {
-        photoURL = await uploadPostPhoto(newPostPhoto);
-        setNewPostPhoto(null);
-      }
-
+    if (!currentUser) {
+      setError('Sign in to post.');
+      return;
+    }
+    if (newPost.trim()) {
+      const photoURL = null;
       const newPostData = {
         content: newPost,
         comments: [],
@@ -239,10 +234,6 @@ function Community() {
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
-  };
-
-  const handleAddImageClick = () => {
-    document.getElementById('post-photo-input').click();
   };
 
   const handleEditPost = async (postId, newContent) => {
@@ -303,17 +294,24 @@ function Community() {
     }
   };
 
+  // Signed out, currentUser?.uid is undefined, which would match every old post
+  // or comment saved without a userId; so ownership needs a signed-in user.
+  const isMine = (uid) => Boolean(currentUser) && uid === currentUser.uid;
+
   const getFilteredPosts = useMemo(() => {
     const filteredPosts = posts.filter(post =>
       (post.userName && post.userName.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (post.content && post.content.toLowerCase().includes(searchQuery.toLowerCase()))
     );
   
+    const uid = currentUser ? currentUser.uid : null;
+    if (filter !== 'all' && !uid) return [];
+
     switch (filter) {
       case 'myPosts':
-        return filteredPosts.filter(post => post.userId === currentUser?.uid);
+        return filteredPosts.filter(post => post.userId === uid);
       case 'interactions':
-        return filteredPosts.filter(post => post.likes?.includes(currentUser?.uid) || post.comments?.some(comment => comment.userId === currentUser?.uid));
+        return filteredPosts.filter(post => post.likes?.includes(uid) || post.comments?.some(comment => comment.userId === uid));
       default:
         return filteredPosts;
     }
@@ -339,13 +337,10 @@ function Community() {
           type="text"
           value={newPost}
           onChange={(e) => setNewPost(e.target.value)}
-          placeholder="What's on your mind?"
+          placeholder={currentUser ? "What's on your mind?" : 'Sign in to share a post'}
+          aria-label="New post"
           className="new-post-input"
         />
-        <button onClick={handleAddImageClick} className="add-image-button">
-          <span role="img" aria-label="Add Image">📷</span>
-        </button>
-        <input id="post-photo-input" type="file" accept="image/*" onChange={handlePostPhotoChange} className="file-input" />
         <button onClick={handleAddPost} className="new-post-button">Post</button>
       </div>
   
@@ -369,7 +364,7 @@ function Community() {
                     </p>
                   )}
                 </div>
-                {post.userId === currentUser?.uid && (
+                {isMine(post.userId) && (
                   <div className="post-options">
                     <button className="options-button">⋮</button>
                     <div className="options-menu">
@@ -380,7 +375,7 @@ function Community() {
                 )}
               </div>
               <p className="postCaption">{post.content}</p>
-              {post.photoURL && <img src={post.photoURL} alt="Post" className="post-photo" />}
+              {post.photoURL && <img loading="lazy" decoding="async" src={post.photoURL} alt="Post" className="post-photo" />}
               <div className="likes-comments-container">
                 <div className="like-comment-buttons">
                   <button onClick={() => handleLike(post.id)} className="like-button">
@@ -396,8 +391,9 @@ function Community() {
                 </div>
                 <span className="like-count">{post.likes ? post.likes.length : 0} Likes</span>
                 <div className="comments-container">
-                {sortComments(post.comments).slice(0, visibleComments[post.id] ? post.comments.length : 3).map((comment) => (
-                  <div key={comment.id} className="comment" title={new Date(comment.createdAt).toLocaleString()}>
+                {sortComments(post.comments).slice(0, visibleComments[post.id] ? post.comments.length : 3).map((comment, i) => (
+                  // most older comments were saved without an id
+                  <div key={comment.id || `${comment.userId}-${comment.createdAt}-${i}`} className="comment" title={new Date(comment.createdAt).toLocaleString()}>
                   <img
                     src={comment.userProfilePicture || defaultProfilePicture}
                     alt="Profile"
@@ -406,7 +402,7 @@ function Community() {
                   />
                   <p className="commentContent"><strong>{comment.userName}</strong>: {comment.content}</p>
                   <p className="comment-timestamp">{formatDistanceToNow(new Date(comment.createdAt))} ago</p>
-                  {comment.userId === currentUser?.uid && (
+                  {isMine(comment.userId) && (
                     <div className="comment-options">
                       <button className="options-button">⋮</button>
                       <div className="options-menu">
@@ -459,6 +455,7 @@ function Community() {
           </div>
           <div className="sidebar-section">
             <h3>Who to follow</h3>
+            {!currentUser && <p className="sidebar-note">Sign in to see cooks you can follow.</p>}
             <ul className="who-to-follow-list">
               {whoToFollow.map(user => (
                 <li key={user.uid} className="who-to-follow-item">

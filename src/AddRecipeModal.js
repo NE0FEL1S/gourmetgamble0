@@ -5,7 +5,7 @@ import { db, auth } from './firebaseConfig';
 import './AddRecipeModal.css';
 import { debounce } from 'lodash';
 
-const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
+const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe = () => {} }) => {
   const [nameOfDish, setNameOfDish] = useState('');
   const [origin, setOrigin] = useState('');
   const [nameOfUser, setNameOfUser] = useState('');
@@ -22,6 +22,7 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
   const [newIngredientName, setNewIngredientName] = useState('');
   const [newIngredientImageURL, setNewIngredientImageURL] = useState('');
   const [showNewIngredientForm, setShowNewIngredientForm] = useState(false);
+  const [ingredientError, setIngredientError] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const newIngredientFormRef = useRef(null); // Reference to the new ingredient form
 
@@ -68,11 +69,7 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
 
     fetchIngredients();
 
-    const authUnsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setCurrentUser(user);
-      }
-    });
+    const authUnsubscribe = onAuthStateChanged(auth, (user) => setCurrentUser(user));
 
     return () => {
       authUnsubscribe();
@@ -100,13 +97,14 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
   };
 
   const addNewIngredient = async () => {
+    setIngredientError(null);
     if (newIngredientName.trim() === '') {
-      alert('Please enter the name for the new ingredient.');
+      setIngredientError('Enter a name for the new ingredient.');
       return;
     }
 
     if (!isValidImageUrl(newIngredientImageURL.trim())) {
-      alert('Please enter a valid image URL for the new ingredient.');
+      setIngredientError('Enter a link to an image (a URL starting with http:// or https://).');
       return;
     }
 
@@ -126,12 +124,18 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
       setShowNewIngredientForm(false);
     } catch (error) {
       console.error('Error adding new ingredient: ', error);
-      alert('Failed to add new ingredient. Please try again.');
+      setIngredientError('Could not add the ingredient. Please try again.');
     }
   };
 
+  // Image links often carry a query string or no extension at all (CDNs,
+  // Google Images), so accept any http(s) URL rather than guess by extension.
   const isValidImageUrl = (url) => {
-    return url.match(/\.(jpeg|jpg|gif|png)$/) != null;
+    try {
+      return ['http:', 'https:'].includes(new URL(url).protocol);
+    } catch {
+      return false;
+    }
   };
 
   const handleStepChange = (value, index) => {
@@ -151,8 +155,10 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!currentUser) return;
     setIsLoading(true);
     setError(null);
+    let saved;
     try {
       const newRecipe = {
         nameOfDish,
@@ -167,32 +173,54 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
         steps: recipeSteps.map(step => step.value),
       };
       const docRef = await addDoc(collection(db, 'recipes'), newRecipe);
-      onAddRecipe({ id: docRef.id, ...newRecipe });
-      setShowModal(false);
+      saved = { id: docRef.id, ...newRecipe };
       setNameOfDish('');
       setOrigin('');
       setNameOfUser('');
       setPhoto('');
       setVideo('');
       setRecipe('');
+      setDescription('');
       setRecipeSteps([{ value: '' }]);
       setSelectedIngredients([]);
       setSearchQuery('');
     } catch (error) {
-      setError('Error adding document. Please try again.');
+      setError('Could not save the recipe. Please try again.');
       console.error('Error adding document: ', error);
     } finally {
       setIsLoading(false);
+    }
+    // outside the try: once the recipe is saved, a problem showing it must not
+    // read as a failed save, or the user submits it again
+    if (saved) {
+      onAddRecipe(saved);
+      setShowModal(false);
     }
   };
 
   if (!showModal) return null;
 
+  if (!currentUser) {
+    return (
+      <div className="modalBackground">
+        <div className="modalContainer">
+          <h2>Add Recipe</h2>
+          <p>Sign in with the button at the top right to share a recipe.</p>
+          <div className="buttonContainer">
+            <button className="button cancelButton" type="button" onClick={() => setShowModal(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="modalBackground">
       <div className="modalContainer">
         <h2>Add Recipe</h2>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p className="formError" role="alert">{error}</p>}
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
           <input className="Rinput" type="text" placeholder="Name of dish" value={nameOfDish} onChange={(e) => setNameOfDish(e.target.value)} required />
           <textarea className="inputRecipe" placeholder="Dish Description" value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -223,20 +251,21 @@ const AddRecipeModal = ({ showModal, setShowModal, onAddRecipe }) => {
           <input className="searchInput" type="text" placeholder="Search Ingredients" onChange={(e) => debouncedSearch(e.target.value)} />
           <div className="ingredientList">
             {filteredIngredients.map((ingredient) => (
-              <div key={ingredient.id} className="ingredientItem">
+              <label key={ingredient.id} className="ingredientItem">
                 <input className="ingredientCheck" type="checkbox" checked={selectedIngredients.includes(ingredient.name)} onChange={() => handleIngredientChange(ingredient.name)} />
-                <label className="ingredientName">{ingredient.name}</label>
-              </div>
+                <span className="ingredientName">{ingredient.name}</span>
+              </label>
             ))}
             {showNewIngredientForm && (
-  <div ref={newIngredientFormRef} className="ingredientItem">
-    <input className="NewIngredient" type="text" placeholder="New Ingredient Name" value={newIngredientName} onChange={(e) => setNewIngredientName(e.target.value)} />
-    <input className="NewIngredient" type="url" placeholder="Image URL" value={newIngredientImageURL} onChange={(e) => setNewIngredientImageURL(e.target.value)} />
-    <button type="button" onClick={addNewIngredient}>
-      Add
-    </button>
-  </div>
-)}
+              <div ref={newIngredientFormRef} className="ingredientItem newIngredientForm">
+                <input className="NewIngredient" type="text" placeholder="New Ingredient Name" value={newIngredientName} onChange={(e) => setNewIngredientName(e.target.value)} />
+                <input className="NewIngredient" type="url" placeholder="Image URL" value={newIngredientImageURL} onChange={(e) => setNewIngredientImageURL(e.target.value)} />
+                <button type="button" onClick={addNewIngredient}>
+                  Add
+                </button>
+                {ingredientError && <p className="formError" role="alert">{ingredientError}</p>}
+              </div>
+            )}
 
           </div>
           <button type="button" className="button addButton" onClick={() => setShowNewIngredientForm(true)}>

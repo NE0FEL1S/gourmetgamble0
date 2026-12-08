@@ -3,6 +3,7 @@ import { Carousel } from 'react-responsive-carousel';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
+import { dishPlaceholder } from './imageFallback';
 
 const RecipeSlideshow = () => {
   const [recipes, setRecipes] = useState([]);
@@ -37,8 +38,10 @@ const RecipeSlideshow = () => {
         {recipes.map((recipe, index) => (
           <div key={index}>
             <img
-              src={recipe.photo || `https://via.placeholder.com/250?text=${recipe.nameOfDish}`}
+              src={recipe.photo || dishPlaceholder}
               alt={recipe.nameOfDish}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
               style={styles.filteredRecipePhoto}
             />
             <p className="legend">{recipe.nameOfDish}</p>

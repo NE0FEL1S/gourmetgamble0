@@ -3,6 +3,7 @@ import Modal from 'react-modal';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import DishDetails from './DishDetails';
+import { dishPlaceholder } from './imageFallback';
 import './Recipes.css';  // Make sure to import your new CSS file
 
 function Recipes() {
@@ -94,8 +95,8 @@ function Recipes() {
                 className="recipe-card"
                 onClick={() => openModal(recipe)}
               >
-                <img
-                  src={recipe.photo || 'placeholder-image-url.jpg'}
+                <img loading="lazy" decoding="async"
+                  src={recipe.photo || dishPlaceholder}
                   alt={recipe.nameOfDish}
                   className="recipe-card-image"
                 />

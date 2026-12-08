@@ -7,6 +7,7 @@ import { useParams, Link } from 'react-router-dom';
 import { onAuthStateChanged, getAuth } from 'firebase/auth';
 import DishDetails from './DishDetails';
 import './Profile.css';
+import defaultAvatar from './user.png';
 
 function StalkProfile() {
   const { userId } = useParams();
@@ -173,7 +174,7 @@ function StalkProfile() {
           <h1>{profileUser.name}'s Profile</h1>
           <div className="profile-header">
             <img
-              src={profileUser.profilePicture || 'default-profile.png'}
+              src={profileUser.profilePicture || defaultAvatar}
               alt="Profile"
               className="profile-picture"
             />
@@ -197,7 +198,7 @@ function StalkProfile() {
           <div className="recipes-container-profile">
             {recipes.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => handleRecipeClick(recipe)}>
-                <img src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -207,7 +208,7 @@ function StalkProfile() {
           <div className="recipes-container-profile">
             {favorites.map(recipe => (
               <div key={recipe.id} className="recipe-card" onClick={() => handleRecipeClick(recipe)}>
-                <img src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
+                <img loading="lazy" decoding="async" src={recipe.photo} alt={recipe.nameOfDish} className="recipe-photo" />
                 <p>{recipe.nameOfDish}</p>
               </div>
             ))}
@@ -221,7 +222,7 @@ function StalkProfile() {
                   {following.map(user => (
                     <div key={user.uid} className="recipe-card">
                       <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || 'default-profile.png'} alt="Profile" className="profile-picture" />
+                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
                         <p className="Username">{user.name}</p>
                       </Link>
                      
@@ -242,7 +243,7 @@ function StalkProfile() {
                   {followers.map(user => (
                     <div key={user.uid} className="recipe-card">
                       <Link to={`/profile/${user.uid}`}>
-                        <img src={user.profilePicture || 'default-profile.png'} alt="Profile" className="profile-picture" />
+                        <img src={user.profilePicture || defaultAvatar} alt="Profile" className="profile-picture" />
                         <p>{user.name}</p>
                       </Link>
                       

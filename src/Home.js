@@ -1,15 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
+import Modal from 'react-modal';
 import AddRecipeModal from './AddRecipeModal';
-import PrivacyPolicyModal from './PrivacyPolicyModal';
-import AuthModal from './AuthModal';
-import AboutUsModal from './AboutUsModal';
-import ContactUsModal from './ContactUsModal';
+import DishDetails from './DishDetails';
 import RecipeSlideshow from './RecipeSlideshow';
-import ChatBot from './ChatBot';
 import IngredientList from './IngredientList';
 import SplashScreen from './SplashScreen';
+import { dishPlaceholder } from './imageFallback';
+import heroPlatter from './assets/hero-platter.webp';
 import './Home.css';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import 'animate.css/animate.min.css'; // Import Animate.css
@@ -21,13 +20,10 @@ function Home() {
   const [ingredients, setIngredients] = useState([]);
   const [recipes, setRecipes] = useState([]);
   const [showModal, setShowModal] = useState(false);
+  // the recipe open in the details popup, so a match can be read, not just seen
+  const [openRecipe, setOpenRecipe] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIngredients, setSelectedIngredients] = useState([]);
-  const [showAboutUsModal, setShowAboutUsModal] = useState(false);
-  const [showContactUsModal, setShowContactUsModal] = useState(false);
-  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showChatBot, setShowChatBot] = useState(false);
   const [showSplash, setShowSplash] = useState(() => sessionStorage.getItem("splashComplete") !== "true");
   const [isMobile, setIsMobile] = useState(false);
 
@@ -111,9 +107,22 @@ function Home() {
 
   const filteredRecipes = recipes.filter((recipe) =>
     selectedIngredients.every((ingredient) =>
-      recipe.ingredients.includes(ingredient)
+      (recipe.ingredients || []).includes(ingredient)
     )
   );
+
+  // The ingredient used by the most recipes: a one-tap way for a first-time
+  // visitor to see the reverse search actually return something.
+  const suggestion = useMemo(() => {
+    // pantry basics match nearly everything, which shows nothing about the search
+    const basics = new Set(['salt', 'pepper', 'water', 'oil', 'sugar', 'black pepper', 'cooking oil', 'olive oil']);
+    const names = new Set(ingredients.map((i) => i.name).filter((n) => !basics.has(String(n).toLowerCase())));
+    const counts = {};
+    recipes.forEach((r) => (r.ingredients || []).forEach((name) => {
+      if (names.has(name)) counts[name] = (counts[name] || 0) + 1;
+    }));
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
+  }, [ingredients, recipes]);
 
   const handleSplashComplete = () => {
     setShowSplash(false);
@@ -157,7 +166,7 @@ function Home() {
                       className={`card ${selectedIngredients.includes(ingredient.name) ? 'selected-card' : ''}`}
                       onClick={() => toggleIngredient(ingredient.name)}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={ingredient.imageURL}
                         alt={ingredient.name}
                         className="card-image"
@@ -173,7 +182,34 @@ function Home() {
                   {'>'}
                 </button>
               </div>
+              {selectedIngredients.length === 0 && (
+                <div className="how-it-works">
+                  <h2>How it works</h2>
+                  <ol>
+                    <li><span>1</span>Tap the ingredients you already have.</li>
+                    <li><span>2</span>Recipes that use all of them appear right here.</li>
+                    <li><span>3</span>Tap more to narrow it down, or tap one again to remove it.</li>
+                  </ol>
+                  {suggestion && (
+                    <button className="try-button" type="button" onClick={() => toggleIngredient(suggestion)}>
+                      Try it with {suggestion}
+                    </button>
+                  )}
+                </div>
+              )}
               {selectedIngredients.length > 0 && (
+                <div className="selection-bar">
+                  <span>
+                    {filteredRecipes.length === 0
+                      ? `No recipe uses all of ${selectedIngredients.join(', ')} yet. Tap one to remove it.`
+                      : `${filteredRecipes.length} recipe${filteredRecipes.length === 1 ? '' : 's'} with ${selectedIngredients.join(', ')}`}
+                  </span>
+                  <button type="button" className="clear-button" onClick={() => setSelectedIngredients([])}>
+                    Start over
+                  </button>
+                </div>
+              )}
+              {filteredRecipes.length > 0 && selectedIngredients.length > 0 && (
                 <div className="filtered-recipes-container">
                   <button
                     className="scroll-button left-scroll-button"
@@ -183,9 +219,22 @@ function Home() {
                   </button>
                   <div className="filtered-recipes" ref={filteredRecipesRef}>
                     {filteredRecipes.map((recipe) => (
-                      <div key={recipe.id} className="filtered-recipe-card">
+                      <div
+                        key={recipe.id}
+                        className="filtered-recipe-card"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${recipe.nameOfDish}`}
+                        onClick={() => setOpenRecipe(recipe)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setOpenRecipe(recipe);
+                          }
+                        }}
+                      >
                         <h2>{recipe.nameOfDish}</h2>
-                        <img src={recipe.photo || `https://via.placeholder.com/250?text=${recipe.nameOfDish}`} alt={recipe.nameOfDish} className="filtered-recipe-photo" />
+                        <img loading="lazy" decoding="async" src={recipe.photo || dishPlaceholder} alt={recipe.nameOfDish} className="filtered-recipe-photo" />
                         <IngredientList ingredients={recipe.ingredients} />
                       </div>
                     ))}
@@ -201,7 +250,7 @@ function Home() {
             </div>
             <div className="right-column">
               <div className="main-image">
-                <img src="https://cdn.builder.io/api/v1/image/assets/TEMP/93dbb781c0deb85382084d502707c0bc26e5e707b4a196271d30a9e2163dd7d2?apiKey=58b165f68bc74f159c175e4d9cf0f581&" alt="Taco Platter" className="main-image-content" />
+                <img src={heroPlatter} alt="Taco Platter" className="main-image-content" />
                 <div className="discover-more-container">
                   <button className="star-icon">★</button>
                   <button className="discover-button" onClick={() => setShowModal(true)}>Add Recipe</button>
@@ -223,7 +272,7 @@ function Home() {
               {(isMobile ? [...recipes, ...recipes] : recipes).map((recipe, index) => (
                 <div key={index} className="recipe-card">
                   <h2>{recipe.nameOfDish}</h2>
-                  <img src={recipe.photo || `https://via.placeholder.com/250?text=${recipe.nameOfDish}`} alt={recipe.nameOfDish} className="recipe-photo" />
+                  <img loading="lazy" decoding="async" src={recipe.photo || dishPlaceholder} alt={recipe.nameOfDish} className="recipe-photo" />
                   <IngredientList ingredients={recipe.ingredients} />
                 </div>
               ))}
@@ -236,13 +285,41 @@ function Home() {
             </button>
           </div>
           <AddRecipeModal showModal={showModal} setShowModal={setShowModal} onAddRecipe={handleAddRecipe} />
-          <PrivacyPolicyModal showModal={showPrivacyModal} setShowModal={setShowPrivacyModal} />
-          <AuthModal showModal={showAuthModal} setShowAuthModal={setShowAuthModal} />
-          <AboutUsModal showModal={showAboutUsModal} setShowAboutUsModal={setShowAboutUsModal} />
-          <ContactUsModal showModal={showContactUsModal} setShowModal={setShowContactUsModal} />
-          {/* ChatBot Floating Button */}
-          <button className="chatbot-button" onClick={() => setShowChatBot(!showChatBot)}>💬</button>
-          {showChatBot && <ChatBot />}
+          {/* the same details popup the Recipes page uses */}
+          <Modal
+            isOpen={!!openRecipe}
+            onRequestClose={() => setOpenRecipe(null)}
+            contentLabel="Recipe Details"
+            style={{
+              overlay: { backgroundColor: 'rgba(0, 0, 0, 0.75)' },
+              content: {
+                top: '50%',
+                left: '50%',
+                right: 'auto',
+                bottom: 'auto',
+                marginRight: '-50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '90%',
+                maxHeight: '90%',
+                padding: '0px',
+                borderRadius: '20px',
+              },
+            }}
+          >
+            {openRecipe && (
+              <DishDetails
+                recipe={openRecipe}
+                closeModal={() => setOpenRecipe(null)}
+                onSimilarDishClick={(id) => {
+                  const next = recipes.find((r) => r.id === id);
+                  if (next) setOpenRecipe(next);
+                }}
+              />
+            )}
+          </Modal>
+          {/* The cooking chatbot is off in this copy: it called Groq straight
+              from the browser, which puts the API key in every visitor's hands.
+              It can come back behind a server function. */}
         </div>
       )}
     </div>

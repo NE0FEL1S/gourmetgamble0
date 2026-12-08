@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { collection, getDocs, doc, updateDoc, query, where } from 'firebase/firestore';
-import { db, auth, getUserProfile } from './firebaseConfig';
+import { db, auth } from './firebaseConfig';
 import ReactPlayer from 'react-player';
 import './DishDetails.css';
 import RecipeModal from './RecipeModal';
 import { useNavigate } from 'react-router-dom';
+import { dishPlaceholder } from './imageFallback';
 
 const SimilarDishCard = ({ imageSrc, title, onClick }) => (
   <div className="similar-dish-card" onClick={onClick}>
@@ -15,12 +16,8 @@ const SimilarDishCard = ({ imageSrc, title, onClick }) => (
   </div>
 );
 
-const SocialButton = ({ src, alt }) => (
-  <img src={src} alt={alt} className="social-icon" />
-);
-
 function extractYouTubeID(url) {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url.match(regExp);
   if (match && match[2].length === 11) {
     return match[2];
@@ -36,7 +33,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
   const [showRecipeModal, setShowRecipeModal] = useState(false);
   const [error, setError] = useState('');
   const [review, setReview] = useState(0);
-  const [hasReviewed, setHasReviewed] = useState(false);
+  const [, setHasReviewed] = useState(false);
   const [averageRating, setAverageRating] = useState(0);
   const [totalRatings, setTotalRatings] = useState(0);
   const dishDetailsRef = useRef(null);
@@ -94,9 +91,11 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
   }, [recipe]);
 
   useEffect(() => {
-    if (dishDetailsRef.current) {
-      dishDetailsRef.current.classList.add('fade-in');
-      dishDetailsRef.current.classList.remove('fade-out');
+    // the node as it is now, so the cleanup animates the same element
+    const node = dishDetailsRef.current;
+    if (node) {
+      node.classList.add('fade-in');
+      node.classList.remove('fade-out');
     }
 
     if (recipe) {
@@ -105,9 +104,9 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
     }
 
     return () => {
-      if (dishDetailsRef.current) {
-        dishDetailsRef.current.classList.remove('fade-in');
-        dishDetailsRef.current.classList.add('fade-out');
+      if (node) {
+        node.classList.remove('fade-in');
+        node.classList.add('fade-out');
       }
     };
   }, [recipe, fetchSimilarDishes, fetchAverageRating]);
@@ -203,7 +202,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
   };
 
   const videoID = recipe.video ? extractYouTubeID(recipe.video) : null;
-  const videoThumbnailURL = videoID ? `https://img.youtube.com/vi/${videoID}/0.jpg` : "https://via.placeholder.com/150";
+  const videoThumbnailURL = videoID ? `https://img.youtube.com/vi/${videoID}/0.jpg` : dishPlaceholder;
 
   return (
     <main className="dish-details fade-in" ref={dishDetailsRef}>
@@ -214,7 +213,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           <div className="main-image-container">
             <div className="main-image-wrapper">
               {mainDisplay === 'photo' && (
-                <img src={recipe.photo || "https://via.placeholder.com/150"} alt="Main dish" className="main-dish-image" />
+                <img src={recipe.photo || dishPlaceholder} alt="Main dish" className="main-dish-image" />
               )}
               {mainDisplay === 'video' && recipe.video && (
                 <ReactPlayer url={recipe.video} playing={isPlaying} controls width="100%" />
@@ -223,7 +222,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           </div>
           <div className="thumbnail-container">
             <div className="thumbnail" onClick={() => handleDisplayChange('photo')}>
-              <img src={recipe.photo || "https://via.placeholder.com/150"} alt="Dish thumbnail" className="thumbnail-image" />
+              <img src={recipe.photo || dishPlaceholder} alt="Dish thumbnail" className="thumbnail-image" />
             </div>
             {recipe.video && (
               <div className="thumbnail" onClick={() => handleDisplayChange('video')}>
@@ -266,7 +265,7 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           {similarDishes.map((dish, index) => (
             <SimilarDishCard
               key={index}
-              imageSrc={dish.photo || 'https://via.placeholder.com/150'}
+              imageSrc={dish.photo || dishPlaceholder}
               title={dish.nameOfDish}
               onClick={() => handleSimilarDishClick(dish.id)}
             />
