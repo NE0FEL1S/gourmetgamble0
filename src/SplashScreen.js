@@ -1,45 +1,28 @@
 import React, { useEffect, useState } from 'react';
+import logoBadge from './assets/logo-badge.webp';
 import './SplashScreen.css';
-import 'animate.css/animate.min.css'; 
-import logo from './logo.png'; 
 
-function SplashScreen({ onComplete, isComplete }) {
-  const [showText, setShowText] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
+// Shown once per session: the badge lands like a chip on the table.
+function SplashScreen({ onComplete }) {
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (isComplete) {
-      onComplete();
-      return;
-    }
-
-    const textTimeout = setTimeout(() => {
-      setShowText(true);
-    }, 1500); 
-
-    const exitTimeout = setTimeout(() => {
-      setFadeOut(true);
-      setTimeout(onComplete, 1000); 
-    }, 3500); 
-
+    const leave = setTimeout(() => setLeaving(true), 1900);
+    const done = setTimeout(onComplete, 2350);
     return () => {
-      clearTimeout(textTimeout);
-      clearTimeout(exitTimeout);
+      clearTimeout(leave);
+      clearTimeout(done);
     };
-  }, [onComplete, isComplete]);
+  }, [onComplete]);
 
   return (
-    <div className={`splash-screen ${fadeOut ? 'animate__animated animate__fadeOut' : ''}`}>
-      <img
-        src={logo}
-        alt="Splash"
-        className="splash-image animate__animated animate__heartBeat"
-      />
-      {showText && (
-        <div className="splash-text animate__animated animate__jackInTheBox">
-          Parlay Your Ingredients and Stake Your Meals
-        </div>
-      )}
+    <div
+      className={`splash-screen${leaving ? ' is-leaving' : ''}`}
+      onClick={onComplete}
+      role="presentation"
+    >
+      <img src={logoBadge} alt="Gourmet Gamble" className="splash-badge" width="220" height="220" />
+      <p className="splash-text">Parlay your ingredients. Stake your meals.</p>
     </div>
   );
 }

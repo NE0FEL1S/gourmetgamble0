@@ -21,3 +21,13 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# secrets: never commit these
+.env
+
+# design skills for Claude Code (local tooling, not part of the site)
+.claude/skills/
+
+# design review captures and question sessions (regenerated, not source)
+.impeccable/review/
+.impeccable/questions/

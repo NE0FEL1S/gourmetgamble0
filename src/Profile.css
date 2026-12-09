@@ -1,339 +1,156 @@
-/* Profile.css */
+/* Profile pages reuse .avatar, .feed-tab and .follow-btn from Community.css */
 
-.profile-container {
-  max-width: 800px;
-  height: 100%;
-  background: linear-gradient(to right, #F6D8B0 0%, #F9EC8D 58%, #FCFF6D 100%);
-  margin: 0 auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  border-radius: 10px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.profile-header {
-  display: flex;
+/* the cook's card: dark green on the sunlit ground, name in lemon */
+.profile-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  margin-bottom: 20px;
+  gap: 28px;
+  padding: 28px 32px;
+  border-radius: var(--r-lg);
+  background: var(--green-900);
+  box-shadow: 0 2px 4px rgba(92, 64, 8, 0.12), 0 28px 56px -28px rgba(20, 53, 1, 0.7);
+  color: #d9e6cd;
 }
+.profile-head .profile-name { color: var(--lemon); }
+.profile-head :focus-visible { box-shadow: 0 0 0 2px var(--green-900), 0 0 0 4px var(--orange); }
+.profile-head .btn-dark { background: var(--lemon); color: var(--green-900); }
+.profile-head .btn-dark:hover:not(:disabled) { background: #f2f55c; }
+.profile-head .btn-secondary { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.45); }
+.profile-head .btn-secondary:hover:not(:disabled) { border-color: var(--white); }
+.profile-head .btn-ghost { color: var(--white); }
+.profile-head .btn-ghost:hover:not(:disabled) { background: var(--green-800); }
+.profile-page .page-band-inner { padding-bottom: 0; }
 
-.nickname {
-  color: #000000;
-  font-size: 25px;
-}
-
-.name {
-  padding-top: 2px;
-  padding-bottom: 3px;
-  color: #000000;
-  font-size: 20px;
-  font-weight: bolder;
-}
-
-.profile-picture {
+.profile-avatar {
   width: 120px;
   height: 120px;
-  border-radius: 50%;
-  margin-left: 10px;
-  margin-right: 40px;
-  object-fit: cover;
-  border: 2px solid #ffa500;
+  border: 4px solid var(--white);
+  box-shadow: 0 0 0 2px var(--green-700), var(--shadow-1);
 }
-
-.profile-picture-edit {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ffa500;
+.profile-head .profile-avatar {
+  border-color: var(--green-900);
+  box-shadow: 0 0 0 2px var(--green-300);
 }
+.profile-head .profile-nickname { color: var(--green-300); }
+.profile-head .profile-stats { color: #d9e6cd; }
+.profile-head .profile-stats strong { color: var(--white); }
+.profile-head .skeleton { background: var(--green-800); animation: none; }
 
-.profile-details {
-  display: flex;
-  flex-direction: column;
+.profile-name {
+  font-size: clamp(34px, 4.6vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
 }
-
-.profile-details h1 {
-  margin: 0;
+.profile-nickname {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--green-700);
 }
-
 .profile-stats {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 14px;
+  color: var(--ink-soft);
 }
-
-.profile-stats span {
-  cursor: pointer;
+.profile-stats strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--green-900);
+  font-variant-numeric: tabular-nums;
 }
 
 .profile-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.save-button,
-.logout-button {
-  background-color: #32cd32;
-  border: none;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
-}
-
-.logout-button {
-  background-color: #ff6347;
-}
-
-.edit-profile-button {
-  background-color: #32cd32;
-  border: none;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
-}
-
-.upload-recipe-button-container {
-  display: flex;
-  justify-content: left;
-  margin-bottom: 20px;
-}
-
-.Username {
-  text-decoration: none;
-  color: black;
-}
-
-.upload-recipe-button {
-  background-color: #32cd32;
-  border: none;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
-}
-
-.upload-recipe-button:hover {
-  background-color: #28a428;
-}
-
-.recipes-container-profile {
-  display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.profile-container {
-  background-color: #ccc;
-}
-
-.recipe-card {
-  width: 200px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 10px;
-  background-color: #fff;
-  text-align: center;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-  transition: transform 0.3s;
-}
-
-.recipe-card:hover {
-  transform: scale(1.05);
-}
-
-.recipe-photo {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 10px;
-}
-
-.modalBackground {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+.profile-tabs {
   display: flex;
-  justify-content: center;
+  gap: 4px;
+  margin-bottom: 32px;
+  border-bottom: 1.5px solid rgba(20, 53, 1, 0.16);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.profile-tabs .feed-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--butter-100);
+  font-size: 12px;
+  color: var(--green-900);
+  font-variant-numeric: tabular-nums;
+}
+.feed-tab.is-on .tab-count { background: var(--green-900); color: var(--lemon); }
+.tab-count { background: var(--paper); }
+
+.profile .form-error { margin-bottom: 20px; }
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
-
-.modalContainer {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  width: 80%;
-  max-width: 600px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  text-align: center;
+.person-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--r-sm);
 }
+.person-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-link:hover span { text-decoration: underline; }
 
-.modalContainer h2 {
-  margin-bottom: 20px;
-  font-size: 24px;
-}
-
-.profile-edit {
+.profile-signed-out {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.profile-edit img {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  margin-bottom: 20px;
-}
-
-.profile-edit label {
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-
-.profile-edit input[type="file"] {
-  display: none;
-}
-
-.profile-edit .custom-file-upload {
-  display: inline-block;
-  padding: 10px 20px;
-  cursor: pointer;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #f0f0f0;
-  margin-bottom: 20px;
-}
-
-.custom-file-upload{
-  color: black;
-}
-
-.custom-file-upload:hover{
-  color: black;
-  background: #ddd;
-}
-
-.nickname{
-  margin: 0px;
-}
-
-.nickname:hover{
-  color: black;
-}
-
-.profile-edit input[type="text"] {
-  padding: 10px;
-  margin-bottom: 20px;
-  width: calc(100% - 20px);
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-.profile-edit .button {
-  padding: 10px 20px;
-  margin: 5px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.profile-edit .save-button {
-  background-color: #4caf50;
-  color: white;
-}
-
-.profile-edit .closeModalButton {
-  background-color: #f44336;
-  color: white;
-}
-
-.profile-edit .save-button:hover,
-.profile-edit .closeModalButton:hover {
-  opacity: 0.9;
-}
-
-.closeModalButton {
-  background-color: #ff6347;
-  border: none;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
-}
-
-.closeModalButton:hover {
-  background-color: #e5533d;
-}
-
-.error-bar {
-  background-color: #ff4d4d;
-  color: white;
-  padding: 10px;
+  gap: 16px;
+  max-width: 560px;
+  margin: 24px auto 0;
   text-align: center;
-  border-radius: 5px;
-  margin-bottom: 10px;
 }
+.profile-signed-out .page-lede { margin-top: 0; }
 
-.follow-button {
-  background-color: #007bff;
-  border: none;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s ease;
-  margin-top: 10px;
+/* ---- edit profile ---- */
+.edit-profile { display: flex; flex-direction: column; gap: 20px; }
+.edit-profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--butter-50);
+  font-size: 14px;
+  color: var(--ink-soft);
 }
+.edit-profile-photo .avatar { width: 56px; height: 56px; }
+.edit-profile-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-.follow-button:hover {
-  background-color: #0056b3;
-}
-
-/* Responsive styles */
-@media (max-width: 600px) {
-  .profile-actions,
-  .profile-stats {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .edit-profile-button,
-  .logout-button,
-  .upload-recipe-button {
-    font-size: 14px;
-    padding: 8px 10px;
-    flex: 1 1 30%;
-    margin: 5px 0;
-  }
-
-  .profile-stats span {
-    font-size: 14px;
-  }
-
-  .recipe-card {
-    width: 45%;
-  }
-
-  .profile-container {
-    padding: 10px;
-  }
+@media (max-width: 760px) {
+  .profile-head { grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 22px 20px; }
+  .profile-avatar { width: 84px; height: 84px; }
+  .profile-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }

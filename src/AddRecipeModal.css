@@ -1,150 +1,139 @@
-.modalBackground {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.add-recipe { width: min(760px, 100%); padding-bottom: 0; }
+
+.add-recipe-form { display: flex; flex-direction: column; }
+
+.ar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 24px 0;
+  border: none;
+  border-top: 1.5px solid rgba(20, 53, 1, 0.14);
+}
+.ar-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green-900);
+}
+.ar-legend + * { clear: both; }
+.ar-count {
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--green-900);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-hint { margin-top: -8px; font-size: 14px; color: var(--ink-soft); }
+
+.ar-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.modalContainer {
-    background: linear-gradient(to right, #FFC96F 0%, #ACD793 100%);
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    width: 400px; /* Width of the modal container */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-height: 80vh; /* Max height of the modal container */
-    overflow-y: auto; /* Enables scrolling inside the modal if the content exceeds the max height */
+.ar-ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.ar-ingredient {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(20, 53, 1, 0.2);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.ar-ingredient:hover { border-color: var(--green-700); }
+.ar-ingredient.is-on { border-color: var(--green-900); background: var(--green-900); color: var(--lemon); }
+.ar-ingredient:focus-within { box-shadow: var(--ring); }
+
+.ar-new-ingredient {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: rgba(255, 253, 245, 0.7);
 }
 
-.Rinput,
-.searchInput {
-    margin-bottom: 10px;
-    padding: 10px;
-    width: 95%;
-    font-size: 16px;
-    border-radius: 4px;
-    border: 2px solid white;
-    background: transparent;
+.ar-inline { align-self: flex-start; font-size: 14px; }
+
+.ar-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: arstep;
+}
+.ar-step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  counter-increment: arstep;
+}
+.ar-step::before {
+  content: counter(arstep);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: var(--green-900);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+.ar-step .field { min-height: 64px; }
+
+.add-recipe-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.add-recipe-footer {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -32px;
+  padding: 16px 32px 24px;
+  border-top: 1.5px solid rgba(20, 53, 1, 0.14);
+  background: linear-gradient(270deg, var(--peach) 0%, var(--butter) 58%, var(--lemon) 100%);
+}
+.add-recipe-form > .form-error { margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .ar-row { grid-template-columns: 1fr; }
+  .add-recipe-footer { margin: 0 -20px; padding: 14px 20px 20px; }
 }
 
-.inputRecipe::placeholder,
-.searchInput::placeholder,
-.Rinput::placeholder{
-    color: black;
-}
-
-.inputSteps::placeholder{
-    color: black;
-    font-family: inter, sans-serif, arial;
-}
-
-.inputRecipe {
-    margin-bottom: 10px;
-    padding: 10px;
-    width: 95%;
-    font-size: 16px;
-    height: 50px;
-    resize: vertical;
-    border-radius: 4px;
-    background: transparent;
-    border: 2px solid white;
-    font-family: inter, sans-serif, arial;
-}
-
-.Countryinput{
-    border-color: 2px solid white;
-    color: black;
-    margin-bottom: 10px;
-    padding: 10px;
-    width: 99%;
-    border-radius: 4px;
-    background: transparent;
-    font-size: 16px;
-}
-
-.origin{
-    width: 230%;
-    margin: auto;
-}
-
-.inputSteps {
-    margin-bottom: 10px;
-    padding: 10px;
-    width: 95%;
-    font-size: 16px;
-    border-radius: 4px;
-    height: 25px;
-    resize: vertical;
-    background: transparent;
-    border-color: 2px solid white;
-}
-
-.ingredientList {
-    margin-bottom: 20px;
-    width: 96%;
-    max-height: 150px;
-    overflow-y: auto; /* Allows scrolling within the ingredients list if it's too long */
-    border: 2px solid white;
-    border-radius: 4px;
-    padding: 10px;
-}
-
-.ingredientItem {
-    display: flex;
-    align-items: center;
-    margin-bottom: 5px;
-    gap: 5px;
-}
-
-.ingredientName{
-    color: black;
-    font-size: 14px;
-}
-
-.ingredientName:hover{
-    color: white;
-    cursor: default;
-}
-
-.ingredientCheck:Hover{
-    cursor: pointer;
-}
-
-.buttonContainer {
-    display: flex;
-    justify-content: space-between;
-    width: 99.2%;
-    padding-left: 2px;
-}
-
-.button {
-    padding: 10px;
-    border: none;
-    cursor: pointer;
-    width: 48%;
-}
-
-.addButton {
-    background-color: #ff9800;
-    margin-bottom: 10px;
-    width: 99%;
-}
-
-.addRecipeButton {
-    background-color: #ff9800;
-}
-
-.cancelButton {
-    background-color: #f44336;
-}
-
-.NewIngredient {
-    width: 40%;
+.add-recipe-signed-out { padding-bottom: 32px; }
+.add-recipe-signed-out .add-recipe-actions { margin-top: 24px; }
+@media (max-width: 600px) {
+  .add-recipe-signed-out { padding-bottom: 28px; }
 }
