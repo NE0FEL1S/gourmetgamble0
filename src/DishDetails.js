@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { collection, getDocs, doc, updateDoc, query, where } from 'firebase/firestore';
 import ReactPlayer from 'react-player';
 import { useNavigate } from 'react-router-dom';
 import { db, auth } from './firebaseConfig';
 import recipePhoto, { photoCredit } from './recipePhotos';
+import ingredientPhoto from './ingredientPhotos';
+import { parseMeasurements, cleanStep } from './recipeText';
 import Icon from './Icon';
+import recipeAuthor, { authorHasProfile } from './recipeAuthors';
 import './DishDetails.css';
 
 // The signed-in cook's profile document, or a message saying why there is none.
@@ -24,6 +27,8 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
   const [rating, setRating] = useState(0);
   const [average, setAverage] = useState({ score: 0, count: 0 });
   const [saving, setSaving] = useState(false);
+  const [got, setGot] = useState(() => new Set()); // measurements ticked off
+  const [done, setDone] = useState(() => new Set()); // steps marked done
   const scrollRef = useRef(null);
   const navigate = useNavigate();
 
@@ -32,6 +37,8 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
     setShowVideo(false);
     setNotice(null);
     setRating(0);
+    setGot(new Set());
+    setDone(new Set());
     scrollRef.current?.closest('.gg-modal')?.scrollTo({ top: 0 });
 
     const load = async () => {
@@ -115,8 +122,15 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
     navigate(`/profile/${recipe.userId}`);
   };
 
-  const steps = Array.isArray(recipe.steps) ? recipe.steps.filter(Boolean) : [];
   const ingredients = recipe.ingredients || [];
+  const amounts = useMemo(() => parseMeasurements(recipe.recipe), [recipe.recipe]);
+  const amountCount = amounts.filter((a) => !a.heading).length;
+  const steps = (Array.isArray(recipe.steps) ? recipe.steps : []).map(cleanStep).filter(Boolean);
+  const toggle = (setter, i) => setter((prev) => {
+    const next = new Set(prev);
+    if (next.has(i)) next.delete(i); else next.add(i);
+    return next;
+  });
 
   return (
     <article className="dish" ref={scrollRef}>
@@ -159,12 +173,12 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
           <h2 className="dish-title">{recipe.nameOfDish}</h2>
           <p className="dish-byline">
             {recipe.origin}
-            {recipe.nameOfUser && (
+            {recipeAuthor(recipe) && (
               <>
                 {' · by '}
-                {recipe.userId ? (
-                  <button type="button" className="dish-author" onClick={openAuthor}>{recipe.nameOfUser}</button>
-                ) : recipe.nameOfUser}
+                {authorHasProfile(recipe) ? (
+                  <button type="button" className="dish-author" onClick={openAuthor}>{recipeAuthor(recipe)}</button>
+                ) : recipeAuthor(recipe)}
               </>
             )}
           </p>
@@ -219,29 +233,91 @@ const DishDetails = ({ closeModal, recipe, onSimilarDishClick }) => {
       </header>
 
       <div className="dish-body">
-        <section className="dish-ingredients" aria-labelledby="ing-title">
-          <h3 id="ing-title" className="dish-section-title">Ingredients</h3>
-          <ul>
-            {ingredients.map((name, i) => <li key={`${name}-${i}`}>{name}</li>)}
-          </ul>
-        </section>
+        {ingredients.length > 0 && (
+          <section className="dish-ingredients" aria-labelledby="ing-title">
+            <div className="dish-section-head">
+              <h3 id="ing-title" className="dish-section-title">Ingredients</h3>
+              <span className="dish-section-count">{ingredients.length} {ingredients.length === 1 ? 'item' : 'items'}</span>
+            </div>
+            <ul className="dish-ing-grid">
+              {ingredients.map((name, i) => {
+                const photo = ingredientPhoto({ name });
+                return (
+                  <li key={`${name}-${i}`} className="dish-ing">
+                    <span className="dish-ing-photo">
+                      {photo ? <img src={photo} alt="" loading="lazy" decoding="async" /> : <Icon name="utensils" size={18} />}
+                    </span>
+                    <span className="dish-ing-name">{name}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
-        <div className="dish-method">
-          {recipe.recipe && (
-            <section aria-labelledby="measure-title">
-              <h3 id="measure-title" className="dish-section-title">Measurements</h3>
-              <p className="dish-measurements">{recipe.recipe}</p>
-            </section>
-          )}
-          {steps.length > 0 && (
-            <section aria-labelledby="steps-title">
-              <h3 id="steps-title" className="dish-section-title">Method</h3>
-              <ol className="dish-steps">
-                {steps.map((step, i) => <li key={i}>{step}</li>)}
-              </ol>
-            </section>
-          )}
-        </div>
+        {amounts.length > 0 || steps.length > 0 ? (
+          <div className={`dish-cook${amounts.length && steps.length ? '' : ' is-single'}`}>
+            {amounts.length > 0 && (
+              <section className="dish-amounts" aria-labelledby="measure-title">
+                <div className="dish-section-head">
+                  <h3 id="measure-title" className="dish-section-title">Measurements</h3>
+                  <span className="dish-section-count">
+                    {got.size ? `${got.size} of ${amountCount} ready` : 'Tick off as you go'}
+                  </span>
+                </div>
+                <ul className="dish-amount-list">
+                  {amounts.map((item, i) => (item.heading ? (
+                    <li key={i} className="dish-amount-heading">{item.heading}</li>
+                  ) : (
+                    <li key={i}>
+                      <label className={`dish-amount${got.has(i) ? ' is-got' : ''}`}>
+                        <input type="checkbox" className="dish-check-input" checked={got.has(i)} onChange={() => toggle(setGot, i)} />
+                        <span className="dish-check" aria-hidden="true"><Icon name="check" size={14} /></span>
+                        <span className="dish-amount-text">
+                          {item.qty && <strong className="dish-qty">{item.qty}</strong>}
+                          {item.qty && item.text && ' '}
+                          {item.text}
+                        </span>
+                      </label>
+                    </li>
+                  )))}
+                </ul>
+              </section>
+            )}
+
+            {steps.length > 0 && (
+              <section className="dish-method" aria-labelledby="steps-title">
+                <div className="dish-section-head">
+                  <h3 id="steps-title" className="dish-section-title">Method</h3>
+                  <span className="dish-section-count">
+                    {done.size ? `${done.size} of ${steps.length} done` : `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`}
+                  </span>
+                </div>
+                <ol className="dish-steps">
+                  {steps.map((step, i) => (
+                    <li key={i} className={done.has(i) ? 'is-done' : ''}>
+                      <button
+                        type="button"
+                        className="dish-step-num"
+                        aria-pressed={done.has(i)}
+                        aria-label={`Step ${i + 1} done`}
+                        title={done.has(i) ? 'Mark as not done' : 'Mark as done'}
+                        onClick={() => toggle(setDone, i)}
+                      >
+                        {done.has(i) ? <Icon name="check" size={18} /> : i + 1}
+                      </button>
+                      <p className="dish-step-text">{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
+        ) : (
+          <p className="dish-empty">
+            {recipeAuthor(recipe) || 'The cook'} hasn’t written out the measurements or the method for this one yet.
+          </p>
+        )}
       </div>
 
       {similarDishes.length > 0 && (
