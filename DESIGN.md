@@ -7,14 +7,23 @@ colors:
   green-700: "#35601a"
   green-300: "#9fbf86"
   green-mist: "#d9e6cd"
-  sage-50: "#f6f9f2"
-  sage-100: "#eef3e7"
-  sage-200: "#e2ebd6"
-  sage-300: "#c9d6bb"
+  peach: "#f6d8b0"
+  butter: "#f9ec8d"
+  lemon: "#fcff6d"
+  paper: "#fffdf5"
+  butter-50: "#fffaea"
+  butter-100: "#fdf1c4"
+  butter-200: "#f3e2a2"
+  butter-300: "#e0c67c"
+  apricot: "#f8d39b"
+  apricot-600: "#f2bd73"
+  lime-1: "#8ff884"
+  lime-2: "#c6f8c0"
   orange: "#ffa62f"
   orange-600: "#f39200"
-  orange-50: "#fff4e3"
+  orange-ink: "#a35a00"
   ink: "#1c1d17"
+  ink-mid: "#3f4636"
   ink-soft: "#545a4c"
   white: "#ffffff"
   danger: "#b3261e"
@@ -28,14 +37,14 @@ typography:
     letterSpacing: "-0.025em"
   numeral:
     fontFamily: "Bricolage Grotesque, Inter, system-ui, sans-serif"
-    fontSize: "72px"
+    fontSize: "64px"
     fontWeight: 800
     lineHeight: 0.95
     letterSpacing: "-0.03em"
     fontFeature: "tnum"
   headline:
     fontFamily: "Bricolage Grotesque, Inter, system-ui, sans-serif"
-    fontSize: "28px"
+    fontSize: "26px"
     fontWeight: 800
     lineHeight: 1.08
     letterSpacing: "-0.015em"
@@ -71,14 +80,13 @@ rounded:
   lg: "18px"
   pill: "999px"
 spacing:
-  gutter: "clamp(16px, 3.4vw, 48px)"
+  gutter: "clamp(16px, 2.6vw, 40px)"
   page-top: "40px"
   page-bottom: "96px"
-  band-y: "56px"
-  card: "24px"
+  card: "20px"
   stack: "16px"
-  grid-row: "32px"
-  grid-col: "24px"
+  grid-row: "24px"
+  grid-col: "20px"
 components:
   button-primary:
     backgroundColor: "{colors.orange}"
@@ -99,7 +107,7 @@ components:
   button-dark-hover:
     backgroundColor: "{colors.green-800}"
   button-secondary:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.green-900}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
@@ -111,8 +119,11 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 12px"
     height: "44px"
-  button-ghost-hover:
-    backgroundColor: "{colors.sage-100}"
+  carousel-arrow:
+    backgroundColor: "{colors.orange}"
+    textColor: "{colors.green-900}"
+    rounded: "{rounded.pill}"
+    size: "40px"
   field:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
@@ -120,8 +131,14 @@ components:
     rounded: "{rounded.md}"
     padding: "12px 16px"
     height: "48px"
+  search-field:
+    backgroundColor: "{colors.lime-1}"
+    textColor: "{colors.green-900}"
+    rounded: "{rounded.pill}"
+    padding: "12px 16px 12px 46px"
+    height: "48px"
   chip:
-    backgroundColor: "{colors.sage-100}"
+    backgroundColor: "{colors.butter-100}"
     textColor: "{colors.green-900}"
     rounded: "{rounded.pill}"
     padding: "0 10px"
@@ -129,27 +146,36 @@ components:
   chip-full:
     backgroundColor: "{colors.green-900}"
     textColor: "{colors.white}"
-  filter-chip:
-    backgroundColor: "{colors.white}"
+  cuisine-chip:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.green-900}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "40px"
-  filter-chip-selected:
+  cuisine-chip-selected:
     backgroundColor: "{colors.green-900}"
-    textColor: "{colors.white}"
+    textColor: "{colors.lemon}"
   ingredient-tile:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.apricot}"
     textColor: "{colors.green-900}"
-    padding: "14px"
-    height: "124px"
+    rounded: "{rounded.lg}"
+    width: "132px"
   ingredient-tile-hover:
-    backgroundColor: "{colors.sage-50}"
+    backgroundColor: "{colors.apricot-600}"
   ingredient-tile-selected:
-    backgroundColor: "{colors.sage-200}"
-  slip:
-    backgroundColor: "{colors.sage-200}"
+    backgroundColor: "{colors.green-900}"
+    textColor: "{colors.lemon}"
+  recipe-tile:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.green-900}"
+    rounded: "{rounded.lg}"
+    padding: "8px 8px 14px"
+  photo-frame:
+    backgroundColor: "{colors.butter-100}"
+    rounded: "{rounded.md}"
+  slip:
+    backgroundColor: "{colors.green-900}"
+    textColor: "{colors.green-mist}"
     rounded: "{rounded.lg}"
     padding: "24px"
     width: "360px"
@@ -158,26 +184,36 @@ components:
     textColor: "{colors.white}"
     rounded: "{rounded.pill}"
     padding: "10px 10px 10px 18px"
-  photo-frame:
-    backgroundColor: "{colors.sage-100}"
-    rounded: "{rounded.md}"
-  nav-bar:
+  green-panel:
     backgroundColor: "{colors.green-900}"
     textColor: "{colors.green-mist}"
+    rounded: "{rounded.lg}"
+  card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "20px"
+  comment-bubble:
+    backgroundColor: "{colors.butter-100}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "8px 14px 9px"
+  nav-bar:
+    backgroundColor: "{colors.butter}"
+    textColor: "{colors.green-900}"
     height: "72px"
+  footer:
+    backgroundColor: "{colors.green-900}"
+    textColor: "{colors.green-mist}"
   feed-tabs:
     backgroundColor: "transparent"
-    textColor: "{colors.ink-soft}"
+    textColor: "{colors.ink-mid}"
     typography: "{typography.label}"
     padding: "12px 14px"
   feed-tabs-active:
     textColor: "{colors.green-900}"
-  page-band:
-    backgroundColor: "{colors.green-900}"
-    textColor: "{colors.green-mist}"
-    padding: "56px 48px 52px"
   modal:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.butter}"
     rounded: "{rounded.lg}"
     padding: "32px"
     width: "560px"
@@ -187,53 +223,60 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Parlay Slip"**
+**Creative North Star: "The Sunlit Parlay"**
 
-A clean, modern food magazine where the ingredient picker is the front page. White pages carry the food; deep-green fields frame them (the nav bar, each page's opener band, the footer); a pale sage ticket docked beside the picker lists the ingredients you have chosen as "legs" and shows, in big display numerals, how many recipes use them. The betting idea lives in that one device and in a few words of copy. Everything else is quiet magazine craft: one photo frame, one icon set, one pill shape for every control.
+The 2024 Gourmet Gamble identity, rebuilt with care: a warm peach-to-lemon ground, lightly scattered with green vegetable line doodles, with cream paper cards resting on it. Deep green does the talking (headings, the brand, the footer) and forms the dark "ticket" panels that hold what matters most: the Parlay Slip that counts your recipes, the Recipe of the Day, a picked ingredient, a cook's profile card. On those green panels the headings turn lemon. Orange is for pressing things. The betting idea lives in the slip and a few words of copy; everything else is a friendly, sunny kitchen magazine.
 
-Density is relaxed on desktop (a 1344px page with 48px gutters, 32px between grid rows) and tight but legible on phones down to 390px, where the ingredient grid drops to three columns, recipe grids to two, the slip's total rides along the bottom of the screen in a floating green pill, and every modal becomes a bottom sheet. Motion is short and eased out, and it serves one promise above all: when the chosen ingredients change, the results re-rank in place and the grid never jumps.
+Density is relaxed on desktop and tight but legible on phones down to 390px. The page runs edge to edge (no centred column): the sun ground fills the window, content sits inside a fluid 16 to 40px gutter. Ingredients and best matches scroll sideways in rails; on phones the slip's total rides along the bottom of the screen in a floating green pill, and every modal becomes a bottom sheet. Motion is short and eased out, and it serves one promise above all: when the chosen ingredients change, the results re-rank in place and the grid never jumps.
 
-Food is the hero. Photos sit in a fixed 4:3 frame with 12px corners; a missing photo falls back to a sage plate, never a broken icon. Stand-in stock photos carry visible credits.
+Food is the hero. Photos sit in a fixed frame with 12px corners on a butter well; a missing photo falls back to a placeholder plate, never a broken icon. Stand-in stock photos carry visible credits.
 
 **Key Characteristics:**
-- White ground, deep-green (#143501) fields, sage tints for selection, orange (#ffa62f) only where you act or where you are.
+- A sun ground (peach #f6d8b0 → butter #f9ec8d → lemon #fcff6d, left to right, fixed to the window) under a faint green doodle pattern.
+- Cream paper cards (#fffdf5) with a warm brown shadow; deep-green (#143501) ticket panels with lemon headings.
+- Orange (#ffa62f) only where you act or where you are.
 - Bricolage Grotesque for headings, dish names and counts; Inter for everything you operate.
-- One 4:3 photo frame, one pill control shape, one 24-grid line-icon set at 1.75 stroke.
-- The slip: a perforated sage ticket with a live count, mirrored on phones by a floating green bar.
-- Flat at rest; shadows only on things that float.
+- One photo frame, one pill control shape, one 24-grid line-icon set at 1.75 stroke.
 
 ## Colors
 
-A two-colour brand (deep green and orange) set on white, with a sage ladder that does the quiet work of selection, panels and rules.
+A sunny, food-warm palette: a three-stop yellow ground, cream paper, a butter ladder for the quiet work, deep green for words and ticket panels, lemon on green, and orange for actions.
 
 ### Primary
-- **Parlay Green** (green-900): the brand field. Nav bar, page openers on Recipes, Community and Profile, the footer, the phone slip bar, all headings and dish names on white, selected filter chips, numbered method steps, the selected ingredient's corner mark.
-- **Forest Hover** (green-800): hover on green buttons and green fields; the Recipe of the Day panel body; skeletons that sit on a green band.
-- **Herb** (green-700): secondary green text on white (stars, counts, nicknames, field hover border, the slip's partial-match line).
-- **Lichen** (green-300): muted text on green fields (footer tagline and credit, feature meta) and the ring around avatars on green.
-- **Green Mist** (green-mist): body and link text on green fields (nav links at rest, page-band lede, footer links, feature description).
+- **Parlay Green** (green-900): the brand ink and the ticket panels. All headings and dish names on the ground and on paper; the slip, the phone slip bar, the Recipe of the Day showcase, the closing share band, the profile card, the signed-out composer, a picked ingredient tile, a selected cuisine chip, numbered method steps, the footer and the splash screen.
+- **Forest Hover** (green-800): hover on green buttons; the photo well and skeletons inside green panels.
+- **Herb** (green-700): secondary green on paper (stars, like hearts, cuisine counts, nicknames, measurement subheads, a ticked measurement, field hover border).
+- **Lichen** (green-300): muted text on green (partial-match line, showcase meta, footer credit, selected cuisine count), the ring around a profile avatar on green, and a finished method step.
+- **Green Mist** (green-mist): body text on green panels and links in the footer.
 
 ### Secondary
-- **Stake Orange** (orange): primary buttons (Sign in, See the N recipes, Open the recipe), the current-page underline in the nav, the active feed-tab underline, and the focus ring on green fields. Text on orange is Parlay Green, never white.
-- **Hot Orange** (orange-600): primary button hover; the heart icon in its liked state.
-- **Cream Orange** (orange-50): the liked post-action pill background.
+- **Stake Orange** (orange): primary buttons (Sign in, See the N recipes, Save to favourites), carousel arrows, the current-page underline in the nav, the active feed-tab underline, the "Browse all recipes" underline, and the focus ring on green. Text on orange is Parlay Green, never white.
+- **Hot Orange** (orange-600): primary button and arrow hover; the heart icon in its liked state.
+- **Burnt Orange** (orange-ink): the "Like" label once liked, where orange text has to stay readable on paper.
+
+### Tertiary: the sun
+- **Peach**, **Butter** and **Lemon** (peach, butter, lemon): the three stops of the sun ground (0%, 58%, 100%). The ground is painted on the page, the sticky nav and the sticky Recipes toolbar, all fixed to the window so they read as one continuous surface; modal shells run the same gradient reversed (lemon at left). Lemon is also the heading colour on green panels, the selected cuisine chip's text, the picked ingredient's name and corner mark, and the Recipe of the Day tag.
+- **Apricot** and **Apricot Deep** (apricot, apricot-600): ingredient tiles at rest and on hover.
+- **Lime** (lime-1 to lime-2): the 2024 search bar, a pill that fades from lime to pale lime. Search fields only.
 
 ### Neutral
-- **White** (white): the page ground, cards, fields, modals.
-- **Sage 50** (sage-50): quiet panels (dish ingredients box, comments, similar dishes, edit-photo row).
-- **Sage 100** (sage-100): hover wash on ghost and icon buttons, chips at rest, image wells and photo fallbacks, the closing share band.
-- **Sage 200** (sage-200): the slip, selected ingredient tiles, the signed-out composer, and every hairline divider between sections.
-- **Sage 300** (sage-300): borders on fields, tiles, secondary buttons and filter chips; empty-state dashed border; the hollow selection mark.
-- **Ink** (ink): body text on white.
-- **Ink Soft** (ink-soft): secondary text on white (ledes, meta, timestamps, hints), 6.9:1 on white.
+- **Paper** (paper): cards (recipe tiles, posts, sidebar sections, the composer, people), the dish page body, the active media-toggle segment, the secondary button, the modal close button.
+- **Butter 50** (butter-50): quiet panels on paper (ingredient pills on the dish page, the empty method box, the edit-photo row).
+- **Butter 100** (butter-100): photo and avatar wells, chips at rest, comment bubbles, hover washes on paper, the media-toggle track.
+- **Butter 200** (butter-200): hairlines on paper (post action bar, measurement rows, the method thread, sidebar list rules).
+- **Butter 300** (butter-300): field borders, the empty-state dashed border, the reply hook, the scrollbar thumb, an unticked measurement circle.
+- **Ink** (ink): body text.
+- **Moss Ink** (ink-mid): secondary text sitting directly on the sun ground (page ledes, tab labels, counts and notes under titles, modal ledes).
+- **Ink Soft** (ink-soft): secondary text on paper (meta, timestamps, hints, bylines).
+- **White** (white): fields, text on green buttons, strong text on green panels, the ring around the corner mark.
 - **Danger** and **Danger Wash** (danger, danger-50): errors and destructive actions only.
 
 ### Named Rules
-**The Orange Is An Action Rule.** Orange appears only on primary actions, the current-page and current-tab mark, the focus ring on green fields, and the liked state. It is never a background for a section, never decoration, never text on white.
+**The Sun Is The Ground Rule.** The peach-butter-lemon gradient is the ground the whole site stands on: the page, the sticky nav, the sticky Recipes toolbar and modal shells. It is never used to fill a card, a button or a panel. Content sits on paper or on green, not on the sun.
 
-**The Green Field Rule.** Deep green is used as a whole field, edge to edge: the nav, the page-opening band, the footer, the phone slip bar. On a green field, text is white or Green Mist, secondary buttons turn white-outlined, and the focus ring switches to orange.
+**The Lemon On Green Rule.** On a green panel, headings, counts and the selected state are lemon; body text is Green Mist; strong text is white. Lemon is never used as text on the sun ground or on paper.
 
-**The Sage Is Selection Rule.** Sage 200 means "chosen": the slip, a selected ingredient tile. Sage 100 means "waiting": hover washes, image wells and the fallback plate for a photo that failed to load.
+**The Orange Is An Action Rule.** Orange appears only on primary actions, carousel arrows, the current-page and current-tab mark, the focus ring on green, and the liked state. It is never a section background, never decoration, and never body text on paper.
 
 ## Typography
 
@@ -243,125 +286,154 @@ A two-colour brand (deep green and orange) set on white, with a sage ladder that
 **Character:** Bricolage's tight, slightly quirky grotesque at weight 800 gives headlines and counts a confident, magazine-cover voice; Inter keeps every control, list and paragraph plain and readable.
 
 ### Hierarchy
-- **Display** (800, clamp(40px, 5.4vw, 64px), line-height 1, -0.025em): page titles ("What's in your kitchen tonight?", "Recipes"). Feature and dish titles use the same voice at clamp(32px, 3.6vw, 48px) to clamp(34px, 4vw, 52px); profile names at clamp(34px, 4.6vw, 56px).
-- **Numeral** (800, 72px, line-height 0.95, -0.03em, tabular figures): the slip's live recipe count; 56px under 860px. Profile stats and the phone slip bar use the display face at 20px.
-- **Headline** (800, 28px, line-height 1.08): section titles ("Best matches"), modal titles at 30px, the slip title at 26px, dish section titles at 24px.
-- **Title** (600, 20px, line-height 1.15): recipe names on tiles, 17px on phones and in the similar-dishes row.
-- **Lede** (400, 18px, max 60ch): the line under a page title.
-- **Body** (400, 16px, line-height 1.5): running text. Long reading (method steps, measurements, post text) opens to line-height 1.6 to 1.65 and caps at 68ch.
-- **Label** (600, 15px): buttons, tabs, ingredient names, nav links (500 at rest, 600 when current). Field labels 14px 600; chips 13px 600.
+- **Display** (800, clamp(40px, 5.4vw, 64px), line-height 1, -0.025em): page titles ("What's in your kitchen tonight?", "Recipes", "Community"). The showcase and dish titles use the same voice at clamp(32px, 3.2vw, 52px) and clamp(32px, 3.6vw, 48px); profile names at clamp(34px, 4.6vw, 56px); the share band title at clamp(30px, 3.6vw, 48px).
+- **Numeral** (800, 64px, line-height 0.95, -0.03em, tabular figures): the slip's live recipe count, in lemon; 56px under 860px. Profile stats, showcase facts and the phone slip bar use the display face at 20px.
+- **Headline** (800, 26px, line-height 1.08): section titles ("Best matches", "Ingredients", "Method"), the slip title. Modal titles at 30px; "Featured dishes", composer and empty-state titles at 22px; sidebar titles at 20px.
+- **Title** (600, 20px, line-height 1.15): recipe names on tiles; 18px in the results rail, 17px on phones and in the similar-dishes row.
+- **Lede** (400, 18px, max 60ch, Moss Ink): the line under a page title.
+- **Body** (400, 16px, line-height 1.5): running text. Long reading (method steps at 16.5px, post text at 17px, dish description) opens to line-height 1.6 to 1.7 and caps at 68 to 75ch.
+- **Label** (600, 15px): buttons, tabs, ingredient names, post actions. Nav links are 16px (500 at rest, 700 when current); field labels 14px 600; chips 13px 600; measurement subheads 13px 700 uppercase at 0.06em.
 - **Caption** (500, 13px): timestamps, photo credits, footer credit.
 
 ### Named Rules
 **The Two Voices Rule.** Bricolage names things (pages, sections, dishes, people) and counts things; Inter operates things. A button, field or tab is never set in the display face.
 
-**The Count Is A Headline Rule.** A number the cook is waiting for (the slip count, profile stats) is set in the display face with tabular figures so it never shifts width as it changes.
+**The Count Is A Headline Rule.** A number the cook is waiting for (the slip count, profile stats, showcase facts) is set in the display face with tabular figures so it never shifts width as it changes.
 
 ## Layout
 
-A centred page of max 1344px with a fluid gutter of clamp(16px, 3.4vw, 48px); pages open 40px below the 72px sticky nav and end with 96px of space before the footer. Recipes, Community and Profile open on a full-bleed green band (56px top, 52px bottom padding) whose inner content aligns to the same page width; Home opens directly on white with the picker.
+The page runs edge to edge: content fills the window inside a fluid gutter of clamp(16px, 2.6vw, 40px). The nav is 72px and sticky. Pages open 40px below it and end with 96px of space before the footer. Page titles sit straight on the doodled sun ground; there is no opener band.
 
-Home's first screen is a two-column grid: the picker (fluid) and the 360px slip, 48px apart; the slip is sticky 24px below the nav. At 1024px the slip narrows to 300px; at 860px the columns stack, the slip becomes static and a floating green slip bar (12px from the screen edges) carries the count from the first screen. Community uses a fluid feed beside a 340px sticky sidebar, 56px apart, stacking at 980px. Dish details pair photo and summary (1.1fr / 1fr), then a 300px ingredients column beside the method, stacking at 860px.
+**Home.** The first screen is a two-column grid: the picker (fluid) and a 360px side column, 48px apart (300px and 32px at 1024px). The picker holds the title, the lime search, then a sideways rail of ingredient tiles (132px columns, 12px gaps); under it the Best Matches rail (232px cards, 16px gaps). The side column holds the slip, then the Featured Dishes slideshow. At 860px the columns stack, the slip and the slideshow sit side by side, and the floating slip bar appears. Under 600px the rails run to the screen edges for swiping (112px ingredients, 200px matches), their arrows hide, and the side column stacks again. The page closes on a green share band (copy beside the 2024 platter photo), inset by the gutter.
 
-Recipe grids auto-fill at a 220px minimum with 32px row and 24px column gaps, dropping to exactly two columns (24px by 14px) under 600px. Ingredient tiles auto-fill at 124px with 12px gaps, three columns under 600px. Sections are divided by 1.5px Sage 200 hairlines rather than boxes.
+**Rails.** Each rail scrolls sideways without a scrollbar. Its edges fade over 56px where there is more to see, and 44px orange arrows overlap its ends on desktop.
 
-**The No-Jump Rule.** When the chosen ingredients change, matching recipes re-rank in place: each tile animates from its old position to its new one (520ms, the ease-out curve), and new tiles fade up 10px over 420ms. Layout never snaps.
+**Recipes.** The first screen fills the window above a 78px sticky toolbar: title and lede, then the showcase (photo 1.2fr, copy 1fr, 400 to 640px tall). The toolbar holds the cuisine chips (scrolling sideways, fading at the end) and a 360px search, on the sun ground. Below it, the recipe book grid auto-fills at a 220px minimum with 24px row and 20px column gaps, two columns under 600px. At 860px the showcase stacks; at 760px the toolbar stacks with search on top.
+
+**Community.** A fluid feed beside a 340px sticky sidebar, 56px apart, stacking at 980px.
+
+**Dish.** A 1080px modal: photo and summary (1.1fr / 1fr, 40px apart, 32px padding) on the sun, then a paper body (40px padding, 48px between blocks): the ingredient pills, then measurements (260 to 380px) beside the method, 56px apart; then four similar dishes. Everything stacks at 860px, ingredients drop to two columns.
+
+**The No-Jump Rule.** When the chosen ingredients change, matching recipes re-rank in place: each card animates from its old position to its new one (520ms, the ease-out curve), and new cards fade up over 420ms. The results rail does not scroll-snap, so it never snaps back to a card that has moved. Layout never jumps.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tonal fields (green against white, sage panels inside white) and hairline rules, not from shadows. Shadows appear only on things that float above the page: the sticky nav, modals and menus, the phone slip bar, chips laid over photos, and the active media-tab toggle. Focus is drawn as a ring, never an outline.
+Lifted paper on a sunny table. Cards rest on the ground with a soft, warm brown shadow, so the sun reads as a surface and the cards as things placed on it. Green panels carry a deeper, longer shadow. Floating things (modals, menus, the phone slip bar) carry the deepest. Hairlines on paper are butter, not grey.
 
 ### Shadow Vocabulary
-- **Lift** (`box-shadow: 0 1px 2px rgba(20,53,1,0.06), 0 4px 14px rgba(20,53,1,0.06)`): the active segment of a toggle, the sticky close button on a long dish, profile avatars on white.
+- **Card** (`box-shadow: 0 1px 2px rgba(92,64,8,0.08), 0 8px 22px -10px rgba(92,64,8,0.28)`): every paper card and ingredient tile at rest. A hovered recipe card rises 3px to `0 1px 2px rgba(92,64,8,0.08), 0 16px 30px -12px rgba(92,64,8,0.38)`.
+- **Panel** (`box-shadow: 0 2px 4px rgba(92,64,8,0.12), 0 28px 56px -28px rgba(20,53,1,0.7)`): green panels (the showcase, the share band, the profile card); the slideshow uses a 24px version.
+- **Lift** (`box-shadow: 0 1px 2px rgba(20,53,1,0.06), 0 4px 14px rgba(20,53,1,0.06)`): the active media-toggle segment, the modal close button.
 - **Float** (`box-shadow: 0 18px 44px -12px rgba(20,53,1,0.28)`): modals, the owner menu, the phone slip bar.
-- **Nav edge** (`box-shadow: 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px -10px rgba(0,0,0,0.5)`): the sticky green nav over scrolling content.
-- **Focus ring** (`box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501`): every focusable element on white. On green fields: `0 0 0 2px #143501, 0 0 0 4px #ffa62f`.
+- **Nav edge** (`border-bottom: 2px solid rgba(255,255,255,0.85); box-shadow: 0 8px 20px -14px rgba(92,64,8,0.55)`): the sticky nav over scrolling content; the Recipes toolbar shares the white edge.
+- **Focus ring** (`box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501`): every focusable element. On green panels and the footer: `0 0 0 2px #143501, 0 0 0 4px #ffa62f`.
 
 ### Named Rules
-**The Float Only Rule.** A surface earns a shadow only if it sits above the page (sticky, overlaid or floating). Cards, tiles and panels at rest are flat.
+**The Warm Shadow Rule.** Shadows on the sun are brown (rgba(92,64,8,...)), never grey or black, so they read as shade on a yellow table. Only things over a dark overlay or over green use green-tinted shadows.
 
 ## Shapes
 
-Gently rounded throughout. Content containers use 12px (photos, fields, small cards, menus) or 18px (the slip, modals, panels, empty states, the feature card); 8px is for small inline pieces (nav and footer link hovers, form notes). Every control that you press or toggle is a full pill: buttons, chips, filter chips, comment fields, the phone slip bar, the media toggle. Avatars, ingredient photos, step numbers and the brand badge are circles. Borders are 1.5px throughout; dashed borders mark only things still to be filled (empty states, the slip's leg separators).
+Gently rounded throughout. Cards, tiles, panels and modals use 18px; photos, fields and menus 12px; small inline pieces (nav link hovers, form notes, post actions) 8px. Every control you press or toggle is a full pill: buttons, chips, cuisine chips, the search bar, comment fields, the media toggle, the phone slip bar; carousel arrows, avatars, ingredient photos on the dish page, step numbers and the brand badge are circles. Borders are 1.5px; dashed borders mark only things still to be filled (empty states, the "add an ingredient" tile, the slip's leg separators).
 
 On phones, modals become bottom sheets with 18px top corners only.
 
-**The One Frame Rule.** Every recipe photo sits in a 4:3 frame with 12px corners (18px on the dish page) on a Sage 100 well. On hover the photo inside scales to 1.035 over 600ms; the frame never moves.
+**The One Frame Rule.** Every recipe photo sits in a frame with 12px corners on a Butter 100 well: 4:3 in grids, 3:2 in the results rail and the slideshow, 18px corners on the dish page. On hover the photo scales to 1.035 over 600ms; the frame never moves.
 
-**The Pill Is A Control Rule.** If it is pill-shaped, it does something. Containers and content are never pills.
+**The Pill Is A Control Rule.** If it is pill-shaped, it does something. The one exception is the read-only ingredient pills on the dish page, which mirror the picker's chips.
 
 ## Components
 
 ### Buttons
 Tactile, confident pills that press down 1px on click.
-- **Shape:** full pill (999px), 44px tall, 52px for the large slip action, 34px for small follow and comment buttons.
+- **Shape:** full pill (999px), 44px tall; 52px for large actions (the slip, the showcase), 34px for small follow and comment buttons.
 - **Primary:** Stake Orange with Parlay Green text, 600 weight, 20px side padding; hover deepens to Hot Orange. One primary per view region.
-- **Dark:** Parlay Green with white text; the "Try it with garlic" suggestion and other confident non-primary actions. On a green band it inverts to white with green text.
-- **Secondary:** white with a Sage 300 1.5px border; the border turns Parlay Green on hover. On green it becomes transparent with a translucent white border.
-- **Ghost:** no fill, 12px padding, Sage 100 wash on hover. Icon buttons are 40px circles with the same wash.
+- **Dark:** Parlay Green with white text; confident non-primary actions such as Follow. On the profile card it inverts to lemon with green text.
+- **Secondary:** paper with a Butter 300 1.5px border that turns Parlay Green on hover. On green it becomes transparent with a translucent white border.
+- **Ghost:** no fill, 12px padding, a translucent white wash on hover. Icon buttons are 40px circles with a faint green wash.
+- **Carousel arrows:** 40px orange circles (44px on rails, 36px beside the slideshow) with a 2.5 stroke chevron and a warm shadow; they grow to 1.06 on hover and vanish when there is nothing more to scroll.
 - **Disabled:** 50% opacity, no press.
 
 ### Chips
-- **Style:** 28px Sage 100 pills with 13px 600 Parlay Green text. A full-match chip turns solid green with white text. Over a photo, a match chip is white with a small float shadow.
-- **Filter chips (cuisines):** 40px white pills with a Sage 300 border and a small Herb count; selected turns solid green with a Lichen count. They scroll horizontally without a scrollbar.
+- **Style:** 28px Butter 100 pills with 13px 600 Parlay Green text. A full-match chip turns solid green with white text. Over a photo, a match chip is paper with a small shadow.
+- **Cuisine chips:** 40px paper pills with a faint green border and a small Herb count; hover darkens the border to green; selected turns solid green with lemon text and a Lichen count.
 
 ### Cards / Containers
-- **Recipe tile:** borderless; the 4:3 photo frame, then the dish name in the display face and one meta line. The dish is named once.
-- **Panels:** Sage 50 or Sage 200 fills with 18px corners and 24px padding, flat.
-- **Bordered cards:** contact and person cards use a 1.5px Sage 200 border with 12px corners and 14 to 20px padding.
-- **Empty states:** 48px by 24px padding, 1.5px dashed Sage 300 border, 18px corners, centred Ink Soft text under a 22px heading, always with a way forward.
-- **Skeletons:** Sage 100 to Sage 50 shimmer at the shape of the content they replace.
+- **Recipe card:** a paper card (18px corners, 8px padding, 14px at the bottom) holding the photo frame, then the dish name in the display face and one meta line in Ink Soft. The dish is named once.
+- **Paper cards:** posts, the composer, sidebar sections and people: paper, 18px corners (12px for people), 20px padding, the Card shadow.
+- **Green panels:** the showcase, the share band, the profile card and the signed-out composer: Parlay Green, 18px corners, lemon headings, Green Mist text, focus rings in orange.
+- **Empty states:** 48px by 24px padding, a 1.5px dashed Butter 300 border, 18px corners, translucent paper fill, centred Ink Soft text under a 22px heading, always with a way forward.
+- **Skeletons:** a Butter 100 to Butter 50 shimmer at the shape of the content they replace (Forest Hover, still, inside green panels).
 
 ### Inputs / Fields
-- **Style:** white, 1.5px Sage 300 border, 12px corners, 48px tall (52px for the ingredient search), 16px text; search fields carry a leading 20px icon in Herb.
+- **Style:** white, 1.5px Butter 300 border, 12px corners, 48px tall, 16px text.
+- **Search:** the 2024 lime bar: a full pill fading from Lime to pale lime, borderless, with a faint inset shadow, a leading 20px search icon and green placeholder text.
 - **Focus:** the border turns Parlay Green and the focus ring appears. Hover turns the border Herb.
-- **Error:** a Danger Wash note with Danger text, 8px corners; neutral notes use Sage 100.
+- **Error:** a Danger Wash note with Danger text, 8px corners; neutral notes use Butter 100.
 
 ### Navigation
-- **Style:** a 72px sticky Parlay Green bar; logo badge (44px circle, tilts -12deg on hover) and the Bricolage wordmark at left; Home, Recipes, Community at right in Green Mist 15px.
-- **States:** hover brightens to white on a 7% white wash; the current page is white 600 weight with a 3px orange underline inset 14px; Sign in is an orange primary pill; a signed-in cook sees a 44px avatar ringed in Lichen.
-- **Mobile:** under 720px the wordmark hides, the badge and avatar shrink to 40px and links tighten.
-- **Tabs:** feed and profile tabs sit on a 1.5px Sage 200 rule; the active tab is Parlay Green with a 3px orange underline and a solid green count pill.
+- **Style:** a 72px sticky bar on the sun ground, with a 2px white bottom edge and a warm shadow. The logo badge (48px circle in a 2px green ring, tilts -12deg on hover) and the Bricolage wordmark sit at the left; Home, Recipes and Community sit at the right in Parlay Green 16px, followed by an orange Sign in pill or the cook's 44px avatar in a green ring.
+- **States:** hover is a translucent white wash; the current page is 700 weight with a 3px orange underline inset 14px.
+- **Mobile:** under 720px the wordmark hides, the badge and avatar shrink to 40px and links tighten to 14px.
+- **Footer:** one Parlay Green line: badge and wordmark, credit in Lichen, links in Green Mist that brighten to white.
+- **Tabs:** feed and profile tabs sit on a faint green rule; labels are Moss Ink, the active tab is Parlay Green with a 3px orange underline; profile tab counts are paper pills that turn green with lemon figures when active.
 
 ### Ingredient Tile
-A bordered 124px square with a 56px round photo and the name set at the bottom. Hover warms it to Sage 50 with a Herb border; selected fills it Sage 200 with a Parlay Green border.
+A 132px apricot card (18px corners, Card shadow): a 5:4 photo across the top, the name underneath in 15px 600 Parlay Green. Hover deepens to Apricot Deep, lifts 2px and zooms the photo slightly. Picked, the tile turns Parlay Green with its name in lemon and a 3px green frame. The last tile in the rail is a dashed "add an ingredient" tile with a green plus circle.
 
-**The Corner Mark Rule.** Selection always shows in the same top-right corner: a 20px hollow circle (Sage 300) when off, a filled Parlay Green circle with a white check when on. Never move it, never signal selection by colour alone.
+**The Corner Mark Rule.** Selection always shows in the same top-right corner: a 22px circle with a white ring and a translucent dark fill when off, filled lemon with a green check when on. Never move it, never signal selection by colour alone.
 
 ### The Parlay Slip (signature)
-A docked 360px Sage 200 ticket with 18px corners and a perforated top edge (a repeating 6px half-circle cut every 24px). It holds a 26px "Your parlay" title with a ghost Clear, the chosen ingredients as legs separated by dashed green rules (each slides in from the left over 350ms with a remove button), the live count in 72px display numerals with its label and a partial-match line, and one large action: orange "See the N recipes" when something is picked, green "Try it with ..." when nothing is.
+A docked 360px Parlay Green ticket with 18px corners and a perforated top edge (a 6px half-circle cut every 24px). It holds a 26px lemon "Your parlay" title with a ghost Clear, the chosen ingredients as white legs separated by dashed translucent rules (each slides in from the left over 350ms, with a remove button), the live count in lemon display numerals with a white label and a Lichen partial-match line, and one large orange action: "See the N recipes" when something is picked, "Try it with ..." when nothing is.
 
-On phones the slip's total is also carried by the **slip bar**: a floating green pill 12px from the bottom and sides, with the count in display type and a compact orange action, present from the first screen.
+On phones the slip's total is also carried by the **slip bar**: a floating green pill 12px from the bottom and sides, with the count in display type and a compact orange action.
 
 **The Perforation Rule.** The perforated edge belongs to the slip alone. It is the one ticket detail; no other card is cut, torn or stamped.
 
+### Featured Dishes
+Under the slip, one 3:2 photo at a time in an 18px frame with the Panel shadow, swiped or advanced by orange arrows. The caption sits on a dark scrim at the bottom: the dish name in 22px lemon display type, the meta line in pale green. Dots below; the current one stretches to a 24px green pill.
+
+### Recipe of the Day (showcase)
+The Recipes page's green panel: a photo on the left with a lemon "Recipe of the day" tag (a pill with a filled star; "Your lucky pick" with a dice after a draw), the dish title in lemon display type, meta in Lichen, a three-line description, facts in display numerals, one row of translucent ingredient pills, then an orange "Open the recipe" and a white-outlined "Try your luck". A lucky draw swaps the panel's content in place.
+
+### Dish Page
+The hero (photo or video, title, byline, stars, description, actions, your rating) sits on the reversed sun gradient; the body below is paper. A Photo / Video toggle is a Butter 100 pill track whose active segment is paper with the Lift shadow. Section heads have a 2px Parlay Green rule underneath. Ingredients are pills (Butter 50 with a Butter 200 border, a 42px round photo, the name in green). Measurements are a checklist: a circle that fills Herb with a white check, the quantity bold, the line struck through once ticked. Method steps hang on a Butter 200 thread from 40px green numbered circles; tapping a number marks the step done (Lichen circle, Ink Soft text). Stars are Herb.
+
+### Community Post
+A paper card: the author with avatar and time, then the text at 17px, then a stats line ("8 likes", "3 comments"), then Like and Comment sharing the full width between Butter 200 hairlines. Comments stay folded behind the count until opened. Each comment is a Butter 100 bubble (18px corners) with "time · Like · Reply" underneath; replies sit one step in under a Butter 300 elbow. A liked post shows a Hot Orange heart that pops once and a Burnt Orange label.
+
 ### Modals
-White, 18px corners, 32px padding, 560px wide (720px for the shared About / Contact / Privacy sheet, 760px for Add recipe, 1080px for a dish), on a 62% deep-green overlay with a 2px blur. They rise 12px and settle over 350ms. Under 600px they become full-width bottom sheets with 92vh max height.
+On a 62% deep-green overlay with a 2px blur: 560px wide (720px for About / Contact / Privacy, 760px for Add recipe, 1080px for a dish), 18px corners, 32px padding, on the reversed sun gradient, with a paper close button. They rise 12px and settle over 350ms. Under 600px they become full-width bottom sheets with 92vh max height.
+
+### Avatars
+Photo avatars sit on a Butter 100 well. Without a photo, the cook's initials show in the display face on one of five tones picked per cook: green with lemon letters, orange, lime, Apricot Deep, or Herb with paper letters.
 
 ### Icons
 One authored line set on a 24px grid: round caps and joins, 1.75 stroke, `currentColor`, 20px by default. Filled only for hearts and stars that report a state (a liked post, a rating, a like count, the Recipe of the Day tag).
 
 ### Images
-Recipe and ingredient photos that fail to load fall back to a sage "Photo unavailable" plate shown whole on a Sage 100 ground; avatars fall back to the default avatar; a broken photo on a community post is hidden so the text carries the post. Stand-in stock photos carry a visible credit (a caption on the dish page and a credits link in the footer).
+Recipe and ingredient photos that fail to load fall back to a "Photo unavailable" plate on a Butter 100 ground; avatars fall back to initials; a broken photo on a community post is hidden so the text carries the post. Stand-in stock photos carry a visible credit (a caption on the dish page and a credits link in the footer).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** open Recipes, Community and Profile on the full-bleed green band, with white display titles and Green Mist ledes.
-- **Do** put every recipe photo in the 4:3 frame with 12px corners on a Sage 100 well.
+- **Do** set every page on the sun ground with the doodles over it, and put content on paper cards or green panels.
+- **Do** paint the sticky nav and the Recipes toolbar with the same window-fixed sun gradient, so they read as part of the ground.
+- **Do** use lemon for headings, counts and selected states on green, and Green Mist for body text there.
+- **Do** keep orange to primary actions, carousel arrows, the current-page and current-tab underline, the focus ring on green, and the liked state; set Parlay Green text on it.
+- **Do** give paper cards the warm Card shadow, and green panels the Panel shadow.
 - **Do** use the pill (999px) for anything pressable and 12px or 18px corners for anything that holds content.
-- **Do** keep orange to primary actions, the current-page and current-tab underline, the focus ring on green, and the liked state; set Parlay Green text on it.
-- **Do** mark selection with the top-right corner mark plus a Sage 200 fill and a Parlay Green border.
+- **Do** mark a picked ingredient with the top-right corner mark plus the green fill and lemon name.
 - **Do** set counts in Bricolage with tabular figures, and animate re-ranks in place (520ms, cubic-bezier(0.16, 1, 0.3, 1)).
-- **Do** divide sections with 1.5px Sage 200 hairlines instead of boxing them.
+- **Do** draw hairlines on paper in Butter 200, and section heads on the dish page with a 2px green rule.
 - **Do** draw new icons on the 24px grid at 1.75 stroke with round caps, in `currentColor`.
 - **Do** give every empty, signed-out and failed state a heading, one plain sentence and a way forward.
 
 ### Don't:
-- **Don't** fill surfaces with gradients; fields are flat green, white or sage. The skeleton shimmer is the only gradient fill.
-- **Don't** use orange as a section background, a decorative accent, or text on white.
-- **Don't** add shadows to cards, tiles or panels at rest; only floating things cast one.
+- **Don't** fill cards, buttons or panels with the sun gradient; it is the ground (and the modal shell) only. The lime gradient belongs to search fields alone.
+- **Don't** put lemon text on the sun ground or on paper; it disappears.
+- **Don't** use orange as a section background, a decorative accent, or body text on paper.
+- **Don't** use grey or black shadows on the sun; shade is warm brown.
 - **Don't** reuse the slip's perforated edge or other ticket, chip or casino props on other components; the gamble lives in the slip and a few words of copy.
 - **Don't** use emoji, icon fonts or a second icon library.
 - **Don't** set buttons, fields or tabs in Bricolage Grotesque.
-- **Don't** let a broken image show; route it through the sage fallback.
+- **Don't** let a broken image show; route it through the fallback.

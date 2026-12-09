@@ -1,62 +1,560 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T00:00:00Z",
+  "generatedAt": "2026-12-09T14:43:10.867Z",
   "title": "Design System: Gourmet Gamble",
   "extensions": {
     "colorMeta": {
-      "green-900": { "role": "primary", "displayName": "Parlay Green", "canonical": "#143501", "tonalRamp": ["#0a1c00", "#143501", "#1f4a08", "#35601a", "#6f915a", "#9fbf86", "#d9e6cd", "#f6f9f2"] },
-      "green-800": { "role": "primary", "displayName": "Forest Hover", "canonical": "#1f4a08", "tonalRamp": ["#0a1c00", "#143501", "#1f4a08", "#35601a", "#6f915a", "#9fbf86", "#d9e6cd", "#f6f9f2"] },
-      "green-700": { "role": "primary", "displayName": "Herb", "canonical": "#35601a", "tonalRamp": ["#0a1c00", "#143501", "#1f4a08", "#35601a", "#6f915a", "#9fbf86", "#d9e6cd", "#f6f9f2"] },
-      "green-300": { "role": "primary", "displayName": "Lichen", "canonical": "#9fbf86", "tonalRamp": ["#0a1c00", "#143501", "#1f4a08", "#35601a", "#6f915a", "#9fbf86", "#d9e6cd", "#f6f9f2"] },
-      "green-mist": { "role": "primary", "displayName": "Green Mist", "canonical": "#d9e6cd", "tonalRamp": ["#0a1c00", "#143501", "#1f4a08", "#35601a", "#6f915a", "#9fbf86", "#d9e6cd", "#f6f9f2"] },
-      "orange": { "role": "secondary", "displayName": "Stake Orange", "canonical": "#ffa62f", "tonalRamp": ["#4a2600", "#7a4000", "#a35a00", "#f39200", "#ffa62f", "#f2c48a", "#ffe2b8", "#fff4e3"] },
-      "orange-600": { "role": "secondary", "displayName": "Hot Orange", "canonical": "#f39200", "tonalRamp": ["#4a2600", "#7a4000", "#a35a00", "#f39200", "#ffa62f", "#f2c48a", "#ffe2b8", "#fff4e3"] },
-      "orange-50": { "role": "secondary", "displayName": "Cream Orange", "canonical": "#fff4e3", "tonalRamp": ["#4a2600", "#7a4000", "#a35a00", "#f39200", "#ffa62f", "#f2c48a", "#ffe2b8", "#fff4e3"] },
-      "sage-50": { "role": "neutral", "displayName": "Sage 50", "canonical": "#f6f9f2", "tonalRamp": ["#3d4a32", "#5e6e50", "#8a9c7a", "#b3c4a3", "#c9d6bb", "#e2ebd6", "#eef3e7", "#f6f9f2"] },
-      "sage-100": { "role": "neutral", "displayName": "Sage 100", "canonical": "#eef3e7", "tonalRamp": ["#3d4a32", "#5e6e50", "#8a9c7a", "#b3c4a3", "#c9d6bb", "#e2ebd6", "#eef3e7", "#f6f9f2"] },
-      "sage-200": { "role": "neutral", "displayName": "Sage 200", "canonical": "#e2ebd6", "tonalRamp": ["#3d4a32", "#5e6e50", "#8a9c7a", "#b3c4a3", "#c9d6bb", "#e2ebd6", "#eef3e7", "#f6f9f2"] },
-      "sage-300": { "role": "neutral", "displayName": "Sage 300", "canonical": "#c9d6bb", "tonalRamp": ["#3d4a32", "#5e6e50", "#8a9c7a", "#b3c4a3", "#c9d6bb", "#e2ebd6", "#eef3e7", "#f6f9f2"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1c1d17", "tonalRamp": ["#1c1d17", "#33352c", "#545a4c", "#6b7262", "#8e9485", "#b4b9ac", "#d8dbd3", "#f2f3f0"] },
-      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#545a4c", "tonalRamp": ["#1c1d17", "#33352c", "#545a4c", "#6b7262", "#8e9485", "#b4b9ac", "#d8dbd3", "#f2f3f0"] },
-      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#1c1d17", "#33352c", "#545a4c", "#6b7262", "#8e9485", "#b4b9ac", "#d8dbd3", "#ffffff"] },
-      "danger": { "role": "error", "displayName": "Danger", "canonical": "#b3261e", "tonalRamp": ["#410e0b", "#601410", "#8c1d18", "#b3261e", "#dc362e", "#e8b4ae", "#f9dedc", "#fdecea"] },
-      "danger-50": { "role": "error", "displayName": "Danger Wash", "canonical": "#fdecea", "tonalRamp": ["#410e0b", "#601410", "#8c1d18", "#b3261e", "#dc362e", "#e8b4ae", "#f9dedc", "#fdecea"] }
+      "green-900": {
+        "role": "primary",
+        "displayName": "Parlay Green",
+        "canonical": "#143501",
+        "tonalRamp": [
+          "#0a1c00",
+          "#143501",
+          "#1f4a08",
+          "#35601a",
+          "#6f915a",
+          "#9fbf86",
+          "#d9e6cd",
+          "#f6f9f2"
+        ]
+      },
+      "green-800": {
+        "role": "primary",
+        "displayName": "Forest Hover",
+        "canonical": "#1f4a08",
+        "tonalRamp": [
+          "#0a1c00",
+          "#143501",
+          "#1f4a08",
+          "#35601a",
+          "#6f915a",
+          "#9fbf86",
+          "#d9e6cd",
+          "#f6f9f2"
+        ]
+      },
+      "green-700": {
+        "role": "primary",
+        "displayName": "Herb",
+        "canonical": "#35601a",
+        "tonalRamp": [
+          "#0a1c00",
+          "#143501",
+          "#1f4a08",
+          "#35601a",
+          "#6f915a",
+          "#9fbf86",
+          "#d9e6cd",
+          "#f6f9f2"
+        ]
+      },
+      "green-300": {
+        "role": "primary",
+        "displayName": "Lichen",
+        "canonical": "#9fbf86",
+        "tonalRamp": [
+          "#0a1c00",
+          "#143501",
+          "#1f4a08",
+          "#35601a",
+          "#6f915a",
+          "#9fbf86",
+          "#d9e6cd",
+          "#f6f9f2"
+        ]
+      },
+      "green-mist": {
+        "role": "primary",
+        "displayName": "Green Mist",
+        "canonical": "#d9e6cd",
+        "tonalRamp": [
+          "#0a1c00",
+          "#143501",
+          "#1f4a08",
+          "#35601a",
+          "#6f915a",
+          "#9fbf86",
+          "#d9e6cd",
+          "#f6f9f2"
+        ]
+      },
+      "orange": {
+        "role": "secondary",
+        "displayName": "Stake Orange",
+        "canonical": "#ffa62f",
+        "tonalRamp": [
+          "#4d2a00",
+          "#7a4300",
+          "#a35a00",
+          "#d67a00",
+          "#f39200",
+          "#ffa62f",
+          "#ffd08f",
+          "#fff4e3"
+        ]
+      },
+      "orange-600": {
+        "role": "secondary",
+        "displayName": "Hot Orange",
+        "canonical": "#f39200",
+        "tonalRamp": [
+          "#4d2a00",
+          "#7a4300",
+          "#a35a00",
+          "#d67a00",
+          "#f39200",
+          "#ffa62f",
+          "#ffd08f",
+          "#fff4e3"
+        ]
+      },
+      "orange-ink": {
+        "role": "secondary",
+        "displayName": "Burnt Orange",
+        "canonical": "#a35a00",
+        "tonalRamp": [
+          "#4d2a00",
+          "#7a4300",
+          "#a35a00",
+          "#d67a00",
+          "#f39200",
+          "#ffa62f",
+          "#ffd08f",
+          "#fff4e3"
+        ]
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Peach",
+        "canonical": "#f6d8b0",
+        "tonalRamp": [
+          "#5a3a14",
+          "#8a5e2a",
+          "#b98848",
+          "#dcae76",
+          "#f6d8b0",
+          "#f9e4c8",
+          "#fcefdf",
+          "#fef8f0"
+        ]
+      },
+      "butter": {
+        "role": "tertiary",
+        "displayName": "Butter",
+        "canonical": "#f9ec8d",
+        "tonalRamp": [
+          "#4a4a00",
+          "#7a7a08",
+          "#a8aa1c",
+          "#d4d63a",
+          "#f2f55c",
+          "#fcff6d",
+          "#feffb0",
+          "#ffffe6"
+        ]
+      },
+      "lemon": {
+        "role": "tertiary",
+        "displayName": "Lemon",
+        "canonical": "#fcff6d",
+        "tonalRamp": [
+          "#4a4a00",
+          "#7a7a08",
+          "#a8aa1c",
+          "#d4d63a",
+          "#f2f55c",
+          "#fcff6d",
+          "#feffb0",
+          "#ffffe6"
+        ]
+      },
+      "apricot": {
+        "role": "tertiary",
+        "displayName": "Apricot",
+        "canonical": "#f8d39b",
+        "tonalRamp": [
+          "#5a3a14",
+          "#8a5e2a",
+          "#b98848",
+          "#dcae76",
+          "#f6d8b0",
+          "#f9e4c8",
+          "#fcefdf",
+          "#fef8f0"
+        ]
+      },
+      "apricot-600": {
+        "role": "tertiary",
+        "displayName": "Apricot Deep",
+        "canonical": "#f2bd73",
+        "tonalRamp": [
+          "#5a3a14",
+          "#8a5e2a",
+          "#b98848",
+          "#dcae76",
+          "#f6d8b0",
+          "#f9e4c8",
+          "#fcefdf",
+          "#fef8f0"
+        ]
+      },
+      "lime-1": {
+        "role": "tertiary",
+        "displayName": "Lime",
+        "canonical": "#8ff884",
+        "tonalRamp": [
+          "#0f4a0a",
+          "#1f7a16",
+          "#3cb02e",
+          "#66e058",
+          "#8ff884",
+          "#c6f8c0",
+          "#e2fbdf",
+          "#f3fdf1"
+        ]
+      },
+      "lime-2": {
+        "role": "tertiary",
+        "displayName": "Pale Lime",
+        "canonical": "#c6f8c0",
+        "tonalRamp": [
+          "#0f4a0a",
+          "#1f7a16",
+          "#3cb02e",
+          "#66e058",
+          "#8ff884",
+          "#c6f8c0",
+          "#e2fbdf",
+          "#f3fdf1"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fffdf5",
+        "tonalRamp": [
+          "#5c4008",
+          "#8a6a1c",
+          "#b8973f",
+          "#e0c67c",
+          "#f3e2a2",
+          "#fdf1c4",
+          "#fffaea",
+          "#fffdf5"
+        ]
+      },
+      "butter-50": {
+        "role": "neutral",
+        "displayName": "Butter 50",
+        "canonical": "#fffaea",
+        "tonalRamp": [
+          "#5c4008",
+          "#8a6a1c",
+          "#b8973f",
+          "#e0c67c",
+          "#f3e2a2",
+          "#fdf1c4",
+          "#fffaea",
+          "#fffdf5"
+        ]
+      },
+      "butter-100": {
+        "role": "neutral",
+        "displayName": "Butter 100",
+        "canonical": "#fdf1c4",
+        "tonalRamp": [
+          "#5c4008",
+          "#8a6a1c",
+          "#b8973f",
+          "#e0c67c",
+          "#f3e2a2",
+          "#fdf1c4",
+          "#fffaea",
+          "#fffdf5"
+        ]
+      },
+      "butter-200": {
+        "role": "neutral",
+        "displayName": "Butter 200",
+        "canonical": "#f3e2a2",
+        "tonalRamp": [
+          "#5c4008",
+          "#8a6a1c",
+          "#b8973f",
+          "#e0c67c",
+          "#f3e2a2",
+          "#fdf1c4",
+          "#fffaea",
+          "#fffdf5"
+        ]
+      },
+      "butter-300": {
+        "role": "neutral",
+        "displayName": "Butter 300",
+        "canonical": "#e0c67c",
+        "tonalRamp": [
+          "#5c4008",
+          "#8a6a1c",
+          "#b8973f",
+          "#e0c67c",
+          "#f3e2a2",
+          "#fdf1c4",
+          "#fffaea",
+          "#fffdf5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c1d17",
+        "tonalRamp": [
+          "#0e0f0b",
+          "#1c1d17",
+          "#2c3025",
+          "#3f4636",
+          "#545a4c",
+          "#6b7262",
+          "#a3a899",
+          "#e4e6df"
+        ]
+      },
+      "ink-mid": {
+        "role": "neutral",
+        "displayName": "Moss Ink",
+        "canonical": "#3f4636",
+        "tonalRamp": [
+          "#0e0f0b",
+          "#1c1d17",
+          "#2c3025",
+          "#3f4636",
+          "#545a4c",
+          "#6b7262",
+          "#a3a899",
+          "#e4e6df"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#545a4c",
+        "tonalRamp": [
+          "#0e0f0b",
+          "#1c1d17",
+          "#2c3025",
+          "#3f4636",
+          "#545a4c",
+          "#6b7262",
+          "#a3a899",
+          "#e4e6df"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0e0f0b",
+          "#1c1d17",
+          "#2c3025",
+          "#3f4636",
+          "#545a4c",
+          "#6b7262",
+          "#a3a899",
+          "#e4e6df"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#5a120e",
+          "#861c16",
+          "#b3261e",
+          "#d6493f",
+          "#e8857e",
+          "#f3bdb8",
+          "#fdecea",
+          "#fff7f6"
+        ]
+      },
+      "danger-50": {
+        "role": "neutral",
+        "displayName": "Danger Wash",
+        "canonical": "#fdecea",
+        "tonalRamp": [
+          "#5a120e",
+          "#861c16",
+          "#b3261e",
+          "#d6493f",
+          "#e8857e",
+          "#f3bdb8",
+          "#fdecea",
+          "#fff7f6"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Page titles; feature, dish and profile titles at their own clamps." },
-      "numeral": { "displayName": "Numeral", "purpose": "The slip's live recipe count; tabular figures so it never shifts width." },
-      "headline": { "displayName": "Headline", "purpose": "Section titles, modal titles (30px), the slip title (26px)." },
-      "title": { "displayName": "Title", "purpose": "Dish names on recipe tiles; 17px on phones." },
-      "lede": { "displayName": "Lede", "purpose": "The line under a page title, max 60ch." },
-      "body": { "displayName": "Body", "purpose": "Running text; long reading opens to 1.6-1.65 line-height at 68ch." },
-      "label": { "displayName": "Label", "purpose": "Buttons, tabs, ingredient names, nav links." },
-      "caption": { "displayName": "Caption", "purpose": "Timestamps, photo credits, footer credit." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles; showcase, dish, profile and share-band titles at their own clamps."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "The slip's live recipe count in lemon; tabular figures so it never shifts width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles and the slip title; modal titles at 30px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dish names on recipe cards."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The line under a page title, in Moss Ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; long reading opens to 1.6 to 1.7 line-height."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs, ingredient names, post actions."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Timestamps, photo credits, footer credit."
+      }
     },
     "shadows": [
-      { "name": "lift", "value": "0 1px 2px rgba(20,53,1,0.06), 0 4px 14px rgba(20,53,1,0.06)", "purpose": "Active toggle segment, sticky dish close button, avatars on white." },
-      { "name": "float", "value": "0 18px 44px -12px rgba(20,53,1,0.28)", "purpose": "Modals, menus, the phone slip bar." },
-      { "name": "nav-edge", "value": "0 1px 0 rgba(255,255,255,0.06), 0 6px 18px -10px rgba(0,0,0,0.5)", "purpose": "The sticky green nav over scrolling content." },
-      { "name": "chip-on-photo", "value": "0 2px 6px rgba(20,53,1,0.18)", "purpose": "Match chips laid over a recipe photo." },
-      { "name": "focus-ring", "value": "0 0 0 3px #ffffff, 0 0 0 5px #143501", "purpose": "Focus on white surfaces; outline is never used." },
-      { "name": "focus-ring-on-green", "value": "0 0 0 2px #143501, 0 0 0 4px #ffa62f", "purpose": "Focus inside the nav, footer and green page bands." }
+      {
+        "name": "card",
+        "value": "0 1px 2px rgba(92,64,8,0.08), 0 8px 22px -10px rgba(92,64,8,0.28)",
+        "purpose": "Every paper card and ingredient tile at rest on the sun ground."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 1px 2px rgba(92,64,8,0.08), 0 16px 30px -12px rgba(92,64,8,0.38)",
+        "purpose": "A recipe card raised 3px on hover."
+      },
+      {
+        "name": "panel",
+        "value": "0 2px 4px rgba(92,64,8,0.12), 0 28px 56px -28px rgba(20,53,1,0.7)",
+        "purpose": "Green panels: the showcase, the share band, the profile card."
+      },
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(20,53,1,0.06), 0 4px 14px rgba(20,53,1,0.06)",
+        "purpose": "The active media-toggle segment and the modal close button."
+      },
+      {
+        "name": "float",
+        "value": "0 18px 44px -12px rgba(20,53,1,0.28)",
+        "purpose": "Modals, the owner menu, the phone slip bar."
+      },
+      {
+        "name": "nav-edge",
+        "value": "0 8px 20px -14px rgba(92,64,8,0.55)",
+        "purpose": "The sticky nav, with a 2px rgba(255,255,255,0.85) bottom border."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px #fff, 0 0 0 5px #143501",
+        "purpose": "Every focusable element."
+      },
+      {
+        "name": "focus-ring-on-green",
+        "value": "0 0 0 2px #143501, 0 0 0 4px #ffa62f",
+        "purpose": "Focus inside green panels and the footer."
+      }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The one easing curve for every transition and animation." },
-      { "name": "state", "value": "200ms", "purpose": "Colour, border and background changes on hover and select; button press." },
-      { "name": "enter", "value": "350ms", "purpose": "Modals and the slip bar rise 12px; slip legs slide in 6px from the left." },
-      { "name": "re-rank", "value": "520ms", "purpose": "FLIP move of recipe tiles to their new rank; new tiles fade up 10px over 420ms." },
-      { "name": "photo-zoom", "value": "600ms", "purpose": "Photo scales to 1.035 inside its frame on tile hover." },
-      { "name": "reduced-motion", "value": "0.01ms", "purpose": "All animation and transition collapse under prefers-reduced-motion." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing curve for every transition and animation."
+      },
+      {
+        "name": "state",
+        "value": "200ms",
+        "purpose": "Colour, border and background changes on hover and select; button press."
+      },
+      {
+        "name": "lift",
+        "value": "350ms",
+        "purpose": "Recipe cards rise 3px on hover; modals and the slip bar rise 12px; slip legs slide in 6px."
+      },
+      {
+        "name": "re-rank",
+        "value": "520ms",
+        "purpose": "FLIP move of recipe cards to their new rank; new cards fade up over 420ms."
+      },
+      {
+        "name": "photo-zoom",
+        "value": "600ms",
+        "purpose": "Photo scales to 1.035 inside its frame on card hover."
+      },
+      {
+        "name": "splash",
+        "value": "1100ms",
+        "purpose": "The logo badge spins and lands on the splash screen; the line follows after 550ms."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition collapse under prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "tablet", "value": "1024px" },
-      { "name": "community-stack", "value": "980px" },
-      { "name": "feature-stack", "value": "900px" },
-      { "name": "home-stack", "value": "860px" },
-      { "name": "profile-stack", "value": "760px" },
-      { "name": "nav-compact", "value": "720px" },
-      { "name": "phone", "value": "600px" }
-    ]
+      {
+        "name": "showcase-even",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "1024px"
+      },
+      {
+        "name": "community-stack",
+        "value": "980px"
+      },
+      {
+        "name": "home-stack",
+        "value": "860px"
+      },
+      {
+        "name": "toolbar-stack",
+        "value": "760px"
+      },
+      {
+        "name": "nav-compact",
+        "value": "720px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      }
+    ],
+    "gradients": [
+      {
+        "name": "sun",
+        "value": "linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)",
+        "purpose": "The ground: page, sticky nav and Recipes toolbar (background-attachment fixed); modal shells run it at 270deg."
+      },
+      {
+        "name": "lime",
+        "value": "linear-gradient(90deg, #8ff884 0%, #c6f8c0 80%)",
+        "purpose": "Search fields only."
+      }
+    ],
+    "texture": {
+      "name": "food-doodles",
+      "value": "src/assets/food-doodles.webp, 640px tile, 0.26 opacity, fixed behind the page",
+      "purpose": "The 2024 green vegetable line doodles over the sun ground."
+    }
   },
   "components": [
     {
@@ -64,124 +562,179 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Orange pill for the one primary action in a region; green text.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">See the 2 recipes <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg></button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 999px; font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), border-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); } .ds-btn-primary { background: var(--orange, #ffa62f); color: var(--green-900, #143501); } .ds-btn-primary:hover { background: var(--orange-600, #f39200); }"
+      "html": "<button class=\"ds-btn ds-btn-primary\">See the 3 recipes</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 999px; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), border-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; } .ds-btn-primary { background: #ffa62f; color: #143501; } .ds-btn-primary:hover { background: #f39200; }"
     },
     {
       "name": "Dark Button",
       "kind": "button",
       "refersTo": "button-dark",
-      "description": "Solid green pill for confident non-primary actions, such as the slip's suggestion.",
-      "html": "<button class=\"ds-btn-dark\">Try it with Garlic</button>",
-      "css": ".ds-btn-dark { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 999px; background: var(--green-900, #143501); color: #fff; font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn-dark:hover { background: var(--green-800, #1f4a08); } .ds-btn-dark:active { transform: translateY(1px); } .ds-btn-dark:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "description": "Green pill for confident non-primary actions such as Follow.",
+      "html": "<button class=\"ds-btn ds-btn-dark\">Follow</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 999px; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), border-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; } .ds-btn-dark { background: #143501; color: #fff; } .ds-btn-dark:hover { background: #1f4a08; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "White pill with a sage border; the border turns green on hover.",
-      "html": "<button class=\"ds-btn-secondary\">Show all 89 ingredients</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--sage-300, #c9d6bb); border-radius: 999px; background: #fff; color: var(--green-900, #143501); font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn-secondary:hover { border-color: var(--green-900, #143501); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "description": "Paper pill with a butter border that turns green on hover.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Save rating</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid transparent; border-radius: 999px; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), border-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; } .ds-btn-secondary { background: #fffdf5; color: #143501; border-color: #e0c67c; } .ds-btn-secondary:hover { border-color: #143501; }"
+    },
+    {
+      "name": "Carousel Arrow",
+      "kind": "button",
+      "refersTo": "carousel-arrow",
+      "description": "Orange circle that scrolls a rail or the slideshow.",
+      "html": "<button class=\"ds-arrow\" aria-label=\"Next\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-arrow { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: #ffa62f; color: #143501; cursor: pointer; box-shadow: 0 2px 4px rgba(92,64,8,0.18), 0 8px 18px -8px rgba(92,64,8,0.5); transition: background-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-arrow:hover { background: #f39200; transform: scale(1.06); } .ds-arrow:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
       "name": "Search Field",
       "kind": "input",
-      "refersTo": "field",
-      "description": "White field with a sage border, 12px corners and a leading search icon.",
-      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7.5\"/><path d=\"m21 21-4.6-4.6\"/></svg><input class=\"ds-field\" type=\"search\" placeholder=\"Search ingredients: chicken, garlic, pineapple...\"></label>",
-      "css": ".ds-search { position: relative; display: flex; align-items: center; width: 420px; max-width: 100%; } .ds-search svg { position: absolute; left: 16px; color: var(--green-700, #35601a); pointer-events: none; } .ds-field { width: 100%; min-height: 52px; padding: 12px 16px 12px 46px; border: 1.5px solid var(--sage-300, #c9d6bb); border-radius: 12px; background: #fff; color: var(--ink, #1c1d17); font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 16px; caret-color: var(--green-900, #143501); transition: border-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-field::placeholder { color: #6b7262; } .ds-field:hover { border-color: var(--green-700, #35601a); } .ds-field:focus-visible { outline: none; border-color: var(--green-900, #143501); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "refersTo": "search-field",
+      "description": "The 2024 lime search bar: a borderless pill fading lime to pale lime.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Search 129 ingredients: chicken, garlic…\" /></label></div>",
+      "css": ".ds-search { position: relative; display: flex; align-items: center; width: 420px; max-width: 100%; color: #143501; } .ds-search svg { position: absolute; left: 16px; pointer-events: none; } .ds-search input { width: 100%; min-height: 48px; padding: 12px 16px 12px 46px; border: 1.5px solid transparent; border-radius: 999px; background: linear-gradient(90deg, #8ff884 0%, #c6f8c0 80%); color: #143501; font-family: Inter, system-ui, sans-serif; font-size: 16px; box-shadow: inset 0 1px 2px rgba(20,53,1,0.12); transition: border-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-search input::placeholder { color: #2f5a17; } .ds-search input:hover { border-color: rgba(20,53,1,0.25); } .ds-search input:focus-visible { outline: none; border-color: #143501; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
       "name": "Nav Bar",
       "kind": "nav",
       "refersTo": "nav-bar",
-      "description": "72px green bar; current page white with an orange underline; orange Sign in pill.",
-      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\"><span class=\"ds-nav-badge\"></span>Gourmet Gamble</span><a class=\"ds-nav-link is-on\" href=\"#\">Home</a><a class=\"ds-nav-link\" href=\"#\">Recipes</a><a class=\"ds-nav-link\" href=\"#\">Community</a><button class=\"ds-nav-signin\">Sign in</button></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 6px; height: 72px; padding: 0 24px; background: var(--green-900, #143501); font-family: var(--font-ui, Inter, system-ui, sans-serif); } .ds-nav-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font-family: var(--font-display, 'Bricolage Grotesque', Inter, sans-serif); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #fff; } .ds-nav-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--sage-100, #eef3e7); } .ds-nav-link { position: relative; padding: 10px 14px; border-radius: 8px; font-size: 15px; font-weight: 500; color: #d9e6cd; text-decoration: none; transition: color .2s cubic-bezier(0.16,1,0.3,1), background-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-nav-link:hover { color: #fff; background: rgba(255,255,255,0.07); } .ds-nav-link.is-on { color: #fff; font-weight: 600; } .ds-nav-link.is-on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; border-radius: 3px; background: var(--orange, #ffa62f); } .ds-nav-link:focus-visible, .ds-nav-signin:focus-visible { outline: none; box-shadow: 0 0 0 2px #143501, 0 0 0 4px #ffa62f; } .ds-nav-signin { margin-left: 26px; min-height: 40px; padding: 0 20px; border: none; border-radius: 999px; background: var(--orange, #ffa62f); color: var(--green-900, #143501); font-size: 15px; font-weight: 600; cursor: pointer; } .ds-nav-signin:hover { background: var(--orange-600, #f39200); }"
+      "description": "A 72px sticky bar on the sun ground: badge and wordmark left, links and an orange Sign in right.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><span class=\"ds-badge\"></span>Gourmet Gamble</a><div class=\"ds-links\"><a class=\"ds-link is-on\" href=\"#\">Home</a><a class=\"ds-link\" href=\"#\">Recipes</a><a class=\"ds-link\" href=\"#\">Community</a></div><button class=\"ds-signin\">Sign in</button></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 24px; height: 72px; padding: 0 24px; background: linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%); border-bottom: 2px solid rgba(255,255,255,0.85); box-shadow: 0 8px 20px -14px rgba(92,64,8,0.55); font-family: Inter, system-ui, sans-serif; } .ds-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #143501; text-decoration: none; } .ds-badge { width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle, #35601a 0 45%, #143501 46%); box-shadow: 0 0 0 2px #143501; transition: transform .5s cubic-bezier(0.16,1,0.3,1); } .ds-brand:hover .ds-badge { transform: rotate(-12deg); } .ds-links { display: flex; gap: 6px; } .ds-link { position: relative; padding: 10px 14px; border-radius: 8px; font-size: 16px; font-weight: 500; color: #143501; text-decoration: none; transition: background-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-link:hover { background: rgba(255,255,255,0.5); } .ds-link.is-on { font-weight: 700; } .ds-link.is-on::after { content: \"\"; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; border-radius: 3px; background: #ffa62f; } .ds-signin { min-height: 40px; padding: 0 20px; border: none; border-radius: 999px; background: #ffa62f; color: #143501; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; } .ds-signin:hover { background: #f39200; } .ds-nav :focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
-      "name": "Cuisine Filter Chip",
+      "name": "Cuisine Chip",
       "kind": "chip",
-      "refersTo": "filter-chip",
-      "description": "White pill with a sage border and a small count; selected turns solid green.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-on\">All <span>26</span></button><button class=\"ds-chip\">Mexico <span>4</span></button><button class=\"ds-chip\">Philippines <span>6</span></button></div>",
-      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--sage-300, #c9d6bb); border-radius: 999px; background: #fff; color: var(--green-900, #143501); font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s cubic-bezier(0.16,1,0.3,1), background-color .2s cubic-bezier(0.16,1,0.3,1), color .2s cubic-bezier(0.16,1,0.3,1); } .ds-chip span { font-size: 12px; color: var(--green-700, #35601a); font-variant-numeric: tabular-nums; } .ds-chip:hover { border-color: var(--green-900, #143501); } .ds-chip.is-on { background: var(--green-900, #143501); border-color: var(--green-900, #143501); color: #fff; } .ds-chip.is-on span { color: var(--green-300, #9fbf86); } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "refersTo": "cuisine-chip",
+      "description": "Paper pill with a count; selected turns green with lemon text.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><div style=\"display:flex;gap:8px\"><button class=\"ds-cuisine is-on\">All <span>66</span></button><button class=\"ds-cuisine\">Philippines <span>9</span></button><button class=\"ds-cuisine\">Italy <span>6</span></button></div></div>",
+      "css": ".ds-cuisine { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1.5px solid rgba(20,53,1,0.18); border-radius: 999px; background: #fffdf5; color: #143501; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s cubic-bezier(0.16,1,0.3,1), background-color .2s cubic-bezier(0.16,1,0.3,1), color .2s cubic-bezier(0.16,1,0.3,1); } .ds-cuisine span { font-size: 12px; color: #35601a; font-variant-numeric: tabular-nums; } .ds-cuisine:hover { border-color: #143501; } .ds-cuisine.is-on { background: #143501; border-color: #143501; color: #fcff6d; } .ds-cuisine.is-on span { color: #9fbf86; } .ds-cuisine:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
       "name": "Ingredient Tile",
       "kind": "custom",
       "refersTo": "ingredient-tile",
-      "description": "Bordered tile with a round photo, the name at the bottom and a fixed top-right selection mark.",
-      "html": "<div class=\"ds-tiles\"><button class=\"ds-tile is-on\" aria-pressed=\"true\"><span class=\"ds-mark\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-tile-photo\"></span><span class=\"ds-tile-name\">Garlic</span></button><button class=\"ds-tile\" aria-pressed=\"false\"><span class=\"ds-mark\"></span><span class=\"ds-tile-photo\"></span><span class=\"ds-tile-name\">Egg</span></button></div>",
-      "css": ".ds-tiles { display: grid; grid-template-columns: repeat(2, 124px); gap: 12px; } .ds-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 124px; padding: 14px; border: 1.5px solid var(--sage-300, #c9d6bb); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; font-family: var(--font-ui, Inter, system-ui, sans-serif); transition: border-color .2s cubic-bezier(0.16,1,0.3,1), background-color .2s cubic-bezier(0.16,1,0.3,1), transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-tile:hover { border-color: var(--green-700, #35601a); background: var(--sage-50, #f6f9f2); } .ds-tile:active { transform: scale(0.98); } .ds-tile.is-on { border-color: var(--green-900, #143501); background: var(--sage-200, #e2ebd6); } .ds-tile:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); } .ds-mark { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--sage-300, #c9d6bb); border-radius: 50%; color: #fff; box-sizing: border-box; } .ds-tile:hover .ds-mark { border-color: var(--green-700, #35601a); } .ds-tile.is-on .ds-mark { background: var(--green-900, #143501); border-color: var(--green-900, #143501); } .ds-tile-photo { width: 56px; height: 56px; border-radius: 50%; background: var(--sage-100, #eef3e7); } .ds-tile-name { margin-top: auto; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--green-900, #143501); }"
+      "description": "Apricot card with a photo and a name; picked turns green with a lemon name and a lemon corner mark.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><div style=\"display:flex;gap:12px\"><button class=\"ds-ing is-on\"><span class=\"ds-ing-mark\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg></span><span class=\"ds-ing-photo\" style=\"background:#d9cbb8\"></span><span class=\"ds-ing-name\">Garlic</span></button><button class=\"ds-ing\"><span class=\"ds-ing-mark\"></span><span class=\"ds-ing-photo\" style=\"background:#d8452f\"></span><span class=\"ds-ing-name\">Tomato</span></button></div></div>",
+      "css": ".ds-ing { position: relative; display: flex; flex-direction: column; width: 132px; padding: 0; overflow: hidden; border: none; border-radius: 18px; background: #f8d39b; box-shadow: 0 1px 2px rgba(92,64,8,0.08), 0 8px 22px -10px rgba(92,64,8,0.28); text-align: left; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1), transform .25s cubic-bezier(0.16,1,0.3,1); } .ds-ing:hover { background: #f2bd73; transform: translateY(-2px); } .ds-ing::after { content: \"\"; position: absolute; inset: 0; border: 3px solid transparent; border-radius: inherit; pointer-events: none; } .ds-ing.is-on { background: #143501; } .ds-ing.is-on::after { border-color: #143501; } .ds-ing-photo { display: block; width: 100%; aspect-ratio: 5 / 4; } .ds-ing-name { display: flex; align-items: center; min-height: 44px; padding: 8px 12px 10px; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; color: #143501; } .ds-ing.is-on .ds-ing-name { color: #fcff6d; } .ds-ing-mark { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%; background: rgba(20,53,1,0.28); color: #143501; box-shadow: 0 1px 4px rgba(20,53,1,0.35); } .ds-ing.is-on .ds-ing-mark { background: #fcff6d; border-color: #fcff6d; } .ds-ing:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
       "name": "The Parlay Slip",
       "kind": "custom",
       "refersTo": "slip",
-      "description": "The signature: a perforated sage ticket listing chosen ingredients as legs, a live count and one action.",
-      "html": "<aside class=\"ds-slip\"><div class=\"ds-slip-head\"><h2>Your parlay</h2><button class=\"ds-slip-clear\">Clear</button></div><ul class=\"ds-slip-legs\"><li>Garlic <button aria-label=\"Remove Garlic\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></li><li>Onion <button aria-label=\"Remove Onion\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></li></ul><div class=\"ds-slip-total\"><span class=\"ds-slip-count\">4</span><span class=\"ds-slip-label\">recipes use both</span><span class=\"ds-slip-partial\">17 more use some of them</span></div><button class=\"ds-slip-go\">See the 4 recipes</button></aside>",
-      "css": ".ds-slip { display: flex; flex-direction: column; gap: 18px; width: 360px; max-width: 100%; padding: 24px; border-radius: 18px; background: var(--sage-200, #e2ebd6); color: var(--green-900, #143501); font-family: var(--font-ui, Inter, system-ui, sans-serif); -webkit-mask: radial-gradient(circle 6px at 12px 0, transparent 98%, #000) -12px 0 / 24px 100% repeat-x; mask: radial-gradient(circle 6px at 12px 0, transparent 98%, #000) -12px 0 / 24px 100% repeat-x; } .ds-slip-head { display: flex; align-items: center; justify-content: space-between; } .ds-slip-head h2 { margin: 0; font-family: var(--font-display, 'Bricolage Grotesque', Inter, sans-serif); font-size: 26px; font-weight: 800; letter-spacing: -0.015em; } .ds-slip-clear { min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-slip-clear:hover { background: var(--sage-100, #eef3e7); } .ds-slip-legs { margin: 0; padding: 0; list-style: none; } .ds-slip-legs li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 6px 2px; border-bottom: 1.5px dashed rgba(20,53,1,0.25); font-weight: 600; } .ds-slip-legs button { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; } .ds-slip-legs button:hover { background: rgba(255,255,255,0.7); } .ds-slip-total { display: flex; flex-direction: column; gap: 2px; } .ds-slip-count { font-family: var(--font-display, 'Bricolage Grotesque', Inter, sans-serif); font-size: 72px; font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .ds-slip-label { font-weight: 600; } .ds-slip-partial { font-size: 14px; color: var(--green-700, #35601a); } .ds-slip-go { min-height: 52px; border: none; border-radius: 999px; background: var(--orange, #ffa62f); color: var(--green-900, #143501); font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-slip-go:hover { background: var(--orange-600, #f39200); } .ds-slip button:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "description": "The signature: a perforated green ticket listing chosen ingredients as legs, a lemon live count and one orange action.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><aside class=\"ds-slip\"><div class=\"ds-slip-head\"><h2>Your parlay</h2><button class=\"ds-slip-clear\">Clear</button></div><ul class=\"ds-slip-legs\"><li>Garlic <button aria-label=\"Remove Garlic\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></li><li>Onion <button aria-label=\"Remove Onion\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></li><li>Chicken <button aria-label=\"Remove Chicken\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></li></ul><div class=\"ds-slip-total\"><span class=\"ds-slip-count\">3</span><span class=\"ds-slip-label\">recipes use all 3</span><span class=\"ds-slip-partial\">48 more use some of them</span></div><button class=\"ds-slip-go\">See the 3 recipes</button></aside></div>",
+      "css": ".ds-slip { display: flex; flex-direction: column; gap: 18px; width: 360px; max-width: 100%; padding: 24px; border-radius: 18px; background: #143501; color: #d9e6cd; font-family: Inter, system-ui, sans-serif; -webkit-mask: radial-gradient(circle 6px at 12px 0, transparent 98%, #000) -12px 0 / 24px 100% repeat-x; mask: radial-gradient(circle 6px at 12px 0, transparent 98%, #000) -12px 0 / 24px 100% repeat-x; } .ds-slip-head { display: flex; align-items: center; justify-content: space-between; } .ds-slip h2 { margin: 0; font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-size: 26px; font-weight: 800; color: #fcff6d; } .ds-slip-clear { min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: none; color: #d9e6cd; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; } .ds-slip-clear:hover { background: rgba(255,255,255,0.1); color: #fff; } .ds-slip-legs { margin: 0; padding: 0; list-style: none; } .ds-slip-legs li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 6px 2px; border-bottom: 1.5px dashed rgba(255,255,255,0.22); font-weight: 600; color: #fff; } .ds-slip-legs button { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: none; color: #d9e6cd; cursor: pointer; } .ds-slip-legs button:hover { background: rgba(255,255,255,0.1); color: #fff; } .ds-slip-total { display: flex; flex-direction: column; gap: 2px; } .ds-slip-count { font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-size: 64px; font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; color: #fcff6d; font-variant-numeric: tabular-nums; } .ds-slip-label { font-weight: 600; color: #fff; } .ds-slip-partial { font-size: 14px; color: #9fbf86; } .ds-slip-go { min-height: 52px; border: none; border-radius: 999px; background: #ffa62f; color: #143501; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer; transition: background-color .2s cubic-bezier(0.16,1,0.3,1); } .ds-slip-go:hover { background: #f39200; } .ds-slip :focus-visible { outline: none; box-shadow: 0 0 0 2px #143501, 0 0 0 4px #ffa62f; }"
     },
     {
-      "name": "Recipe Tile",
+      "name": "Recipe Card",
       "kind": "card",
-      "refersTo": "photo-frame",
-      "description": "Borderless tile: the 4:3 photo frame on a sage well, the dish named once, one meta line.",
-      "html": "<button class=\"ds-recipe\"><span class=\"ds-frame\"><span class=\"ds-frame-img\"></span><span class=\"ds-match\">Uses all 3</span></span><span class=\"ds-recipe-name\">Chicken Adobo</span><span class=\"ds-recipe-meta\">Philippines</span></button>",
-      "css": ".ds-recipe { display: flex; flex-direction: column; gap: 10px; width: 240px; padding: 0; border: none; border-radius: 12px; background: none; text-align: left; cursor: pointer; font-family: var(--font-ui, Inter, system-ui, sans-serif); } .ds-frame { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--sage-100, #eef3e7); } .ds-frame-img { display: block; width: 100%; height: 100%; background: var(--sage-200, #e2ebd6); transition: transform .6s cubic-bezier(0.16,1,0.3,1); } .ds-recipe:hover .ds-frame-img { transform: scale(1.035); } .ds-recipe:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); } .ds-match { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--green-900, #143501); color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 2px 6px rgba(20,53,1,0.18); } .ds-recipe-name { font-family: var(--font-display, 'Bricolage Grotesque', Inter, sans-serif); font-size: 20px; font-weight: 600; line-height: 1.15; color: var(--green-900, #143501); } .ds-recipe-meta { font-size: 14px; color: var(--ink-soft, #545a4c); }"
+      "refersTo": "recipe-tile",
+      "description": "A paper card on the sun: photo frame, dish name in the display face, one meta line; rises 3px on hover.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><button class=\"ds-recipe\"><span class=\"ds-frame\"><span style=\"display:block;width:100%;height:100%;background:linear-gradient(135deg,#c9772f,#7a3c14)\"></span><span class=\"ds-match\">Uses all</span></span><span class=\"ds-recipe-name\">Chicken Adobo</span><span class=\"ds-recipe-meta\">Chicken · Soy sauce · Garlic</span></button></div>",
+      "css": ".ds-recipe { display: flex; flex-direction: column; gap: 6px; width: 232px; padding: 8px 8px 14px; border: none; border-radius: 18px; background: #fffdf5; box-shadow: 0 1px 2px rgba(92,64,8,0.08), 0 8px 22px -10px rgba(92,64,8,0.28); text-align: left; cursor: pointer; transition: transform .35s cubic-bezier(0.16,1,0.3,1), box-shadow .35s cubic-bezier(0.16,1,0.3,1); } .ds-recipe:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(92,64,8,0.08), 0 16px 30px -12px rgba(92,64,8,0.38); } .ds-frame { position: relative; display: block; aspect-ratio: 3 / 2; margin-bottom: 6px; overflow: hidden; border-radius: 12px; background: #fdf1c4; } .ds-match { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: #143501; color: #fff; font: 600 13px Inter, system-ui, sans-serif; } .ds-recipe-name { padding: 0 6px; font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.15; color: #143501; } .ds-recipe-meta { padding: 0 6px; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #545a4c; } .ds-recipe:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     },
     {
       "name": "Feed Tabs",
       "kind": "nav",
       "refersTo": "feed-tabs",
-      "description": "Tabs on a sage hairline; the active tab is green with an orange underline and a green count pill.",
-      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab is-on\">All posts <span>12</span></button><button class=\"ds-tab\">My posts <span>3</span></button><button class=\"ds-tab\">My interactions <span>5</span></button></div>",
-      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--sage-200, #e2ebd6); font-family: var(--font-ui, Inter, system-ui, sans-serif); } .ds-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 12px 14px; border: none; background: none; color: var(--ink-soft, #545a4c); font-size: 15px; font-weight: 600; cursor: pointer; } .ds-tab:hover, .ds-tab.is-on { color: var(--green-900, #143501); } .ds-tab.is-on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1.5px; height: 3px; border-radius: 3px; background: var(--orange, #ffa62f); } .ds-tab span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--sage-100, #eef3e7); font-size: 12px; color: var(--green-900, #143501); font-variant-numeric: tabular-nums; } .ds-tab.is-on span { background: var(--green-900, #143501); color: #fff; } .ds-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-900, #143501); }"
+      "description": "Tabs on a faint green rule; the active one is green with an orange underline.",
+      "html": "<div style=\"padding:24px;background:linear-gradient(90deg, #f6d8b0 0%, #f9ec8d 58%, #fcff6d 100%)\"><div class=\"ds-tabs\"><button class=\"ds-tab is-on\">All posts</button><button class=\"ds-tab\">My posts</button><button class=\"ds-tab\">Liked or commented</button></div></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1.5px solid rgba(20,53,1,0.16); font-family: Inter, system-ui, sans-serif; } .ds-tab { position: relative; padding: 12px 14px; border: none; background: none; color: #3f4636; font-size: 15px; font-weight: 600; cursor: pointer; } .ds-tab:hover, .ds-tab.is-on { color: #143501; } .ds-tab.is-on::after { content: \"\"; position: absolute; left: 14px; right: 14px; bottom: -1.5px; height: 3px; border-radius: 3px; background: #ffa62f; } .ds-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #143501; }"
     }
   ],
   "narrative": {
-    "northStar": "The Parlay Slip",
-    "overview": "A clean, modern food magazine where the ingredient picker is the front page. White pages carry the food; deep-green fields frame them (the nav bar, each page's opener band, the footer); a pale sage ticket docked beside the picker lists the ingredients you have chosen as \"legs\" and shows, in big display numerals, how many recipes use them. The betting idea lives in that one device and in a few words of copy. Everything else is quiet magazine craft: one photo frame, one icon set, one pill shape for every control.\n\nDensity is relaxed on desktop (a 1344px page with 48px gutters, 32px between grid rows) and tight but legible on phones down to 390px, where the ingredient grid drops to three columns, recipe grids to two, the slip's total rides along the bottom of the screen in a floating green pill, and every modal becomes a bottom sheet. Motion is short and eased out, and it serves one promise above all: when the chosen ingredients change, the results re-rank in place and the grid never jumps.\n\nFood is the hero. Photos sit in a fixed 4:3 frame with 12px corners; a missing photo falls back to a sage plate, never a broken icon. Stand-in stock photos carry visible credits.",
+    "northStar": "The Sunlit Parlay",
+    "overview": "The 2024 Gourmet Gamble identity, rebuilt with care: a warm peach-to-lemon ground, lightly scattered with green vegetable line doodles, with cream paper cards resting on it. Deep green does the talking (headings, the brand, the footer) and forms the dark \"ticket\" panels that hold what matters most: the Parlay Slip that counts your recipes, the Recipe of the Day, a picked ingredient, a cook's profile card. On those green panels the headings turn lemon. Orange is for pressing things. The betting idea lives in the slip and a few words of copy; everything else is a friendly, sunny kitchen magazine.\n\nDensity is relaxed on desktop and tight but legible on phones down to 390px. The page runs edge to edge (no centred column): the sun ground fills the window, content sits inside a fluid 16 to 40px gutter. Ingredients and best matches scroll sideways in rails; on phones the slip's total rides along the bottom of the screen in a floating green pill, and every modal becomes a bottom sheet. Motion is short and eased out, and it serves one promise above all: when the chosen ingredients change, the results re-rank in place and the grid never jumps.\n\nFood is the hero. Photos sit in a fixed frame with 12px corners on a butter well; a missing photo falls back to a placeholder plate, never a broken icon. Stand-in stock photos carry visible credits.",
     "keyCharacteristics": [
-      "White ground, deep-green (#143501) fields, sage tints for selection, orange (#ffa62f) only where you act or where you are.",
+      "A sun ground (peach #f6d8b0 → butter #f9ec8d → lemon #fcff6d, left to right, fixed to the window) under a faint green doodle pattern.",
+      "Cream paper cards (#fffdf5) with a warm brown shadow; deep-green (#143501) ticket panels with lemon headings.",
+      "Orange (#ffa62f) only where you act or where you are.",
       "Bricolage Grotesque for headings, dish names and counts; Inter for everything you operate.",
-      "One 4:3 photo frame, one pill control shape, one 24-grid line-icon set at 1.75 stroke.",
-      "The slip: a perforated sage ticket with a live count, mirrored on phones by a floating green bar.",
-      "Flat at rest; shadows only on things that float."
+      "One photo frame, one pill control shape, one 24-grid line-icon set at 1.75 stroke."
     ],
     "rules": [
-      { "name": "The Orange Is An Action Rule", "body": "Orange appears only on primary actions, the current-page and current-tab mark, the focus ring on green fields, and the liked state. It is never a background for a section, never decoration, never text on white.", "section": "colors" },
-      { "name": "The Green Field Rule", "body": "Deep green is used as a whole field, edge to edge: the nav, the page-opening band, the footer, the phone slip bar. On a green field, text is white or Green Mist, secondary buttons turn white-outlined, and the focus ring switches to orange.", "section": "colors" },
-      { "name": "The Sage Is Selection Rule", "body": "Sage 200 means \"chosen\": the slip, a selected ingredient tile. Sage 100 means \"waiting\": hover washes, image wells and the fallback plate for a photo that failed to load.", "section": "colors" },
-      { "name": "The Two Voices Rule", "body": "Bricolage names things (pages, sections, dishes, people) and counts things; Inter operates things. A button, field or tab is never set in the display face.", "section": "typography" },
-      { "name": "The Count Is A Headline Rule", "body": "A number the cook is waiting for (the slip count, profile stats) is set in the display face with tabular figures so it never shifts width as it changes.", "section": "typography" },
-      { "name": "The No-Jump Rule", "body": "When the chosen ingredients change, matching recipes re-rank in place: each tile animates from its old position to its new one (520ms, the ease-out curve), and new tiles fade up 10px over 420ms. Layout never snaps.", "section": "layout" },
-      { "name": "The Float Only Rule", "body": "A surface earns a shadow only if it sits above the page (sticky, overlaid or floating). Cards, tiles and panels at rest are flat.", "section": "elevation" },
-      { "name": "The One Frame Rule", "body": "Every recipe photo sits in a 4:3 frame with 12px corners (18px on the dish page) on a Sage 100 well. On hover the photo inside scales to 1.035 over 600ms; the frame never moves.", "section": "shapes" },
-      { "name": "The Pill Is A Control Rule", "body": "If it is pill-shaped, it does something. Containers and content are never pills.", "section": "shapes" },
-      { "name": "The Corner Mark Rule", "body": "Selection always shows in the same top-right corner: a 20px hollow circle (Sage 300) when off, a filled Parlay Green circle with a white check when on. Never move it, never signal selection by colour alone.", "section": "components" },
-      { "name": "The Perforation Rule", "body": "The perforated edge belongs to the slip alone. It is the one ticket detail; no other card is cut, torn or stamped.", "section": "components" }
+      {
+        "name": "The Sun Is The Ground Rule",
+        "body": "The peach-butter-lemon gradient is the ground the whole site stands on: the page, the sticky nav, the sticky Recipes toolbar and modal shells. It is never used to fill a card, a button or a panel. Content sits on paper or on green, not on the sun.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lemon On Green Rule",
+        "body": "On a green panel, headings, counts and the selected state are lemon; body text is Green Mist; strong text is white. Lemon is never used as text on the sun ground or on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orange Is An Action Rule",
+        "body": "Orange appears only on primary actions, carousel arrows, the current-page and current-tab mark, the focus ring on green, and the liked state. It is never a section background, never decoration, and never body text on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Bricolage names things (pages, sections, dishes, people) and counts things; Inter operates things. A button, field or tab is never set in the display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Count Is A Headline Rule",
+        "body": "A number the cook is waiting for (the slip count, profile stats, showcase facts) is set in the display face with tabular figures so it never shifts width as it changes.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Jump Rule",
+        "body": "When the chosen ingredients change, matching recipes re-rank in place: each card animates from its old position to its new one (520ms, the ease-out curve), and new cards fade up over 420ms. The results rail does not scroll-snap, so it never snaps back to a card that has moved. Layout never jumps.",
+        "section": "layout"
+      },
+      {
+        "name": "The Warm Shadow Rule",
+        "body": "Shadows on the sun are brown (rgba(92,64,8,...)), never grey or black, so they read as shade on a yellow table. Only things over a dark overlay or over green use green-tinted shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Frame Rule",
+        "body": "Every recipe photo sits in a frame with 12px corners on a Butter 100 well: 4:3 in grids, 3:2 in the results rail and the slideshow, 18px corners on the dish page. On hover the photo scales to 1.035 over 600ms; the frame never moves.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Pill Is A Control Rule",
+        "body": "If it is pill-shaped, it does something. The one exception is the read-only ingredient pills on the dish page, which mirror the picker's chips.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Corner Mark Rule",
+        "body": "Selection always shows in the same top-right corner: a 22px circle with a white ring and a translucent dark fill when off, filled lemon with a green check when on. Never move it, never signal selection by colour alone.",
+        "section": "components"
+      },
+      {
+        "name": "The Perforation Rule",
+        "body": "The perforated edge belongs to the slip alone. It is the one ticket detail; no other card is cut, torn or stamped.",
+        "section": "components"
+      }
     ],
     "dos": [
-      "Do open Recipes, Community and Profile on the full-bleed green band, with white display titles and Green Mist ledes.",
-      "Do put every recipe photo in the 4:3 frame with 12px corners on a Sage 100 well.",
-      "Do use the pill (999px) for anything pressable and 12px or 18px corners for anything that holds content.",
-      "Do keep orange to primary actions, the current-page and current-tab underline, the focus ring on green, and the liked state; set Parlay Green text on it.",
-      "Do mark selection with the top-right corner mark plus a Sage 200 fill and a Parlay Green border.",
-      "Do set counts in Bricolage with tabular figures, and animate re-ranks in place (520ms, cubic-bezier(0.16, 1, 0.3, 1)).",
-      "Do divide sections with 1.5px Sage 200 hairlines instead of boxing them.",
-      "Do draw new icons on the 24px grid at 1.75 stroke with round caps, in `currentColor`.",
-      "Do give every empty, signed-out and failed state a heading, one plain sentence and a way forward."
+      "**Do** set every page on the sun ground with the doodles over it, and put content on paper cards or green panels.",
+      "**Do** paint the sticky nav and the Recipes toolbar with the same window-fixed sun gradient, so they read as part of the ground.",
+      "**Do** use lemon for headings, counts and selected states on green, and Green Mist for body text there.",
+      "**Do** keep orange to primary actions, carousel arrows, the current-page and current-tab underline, the focus ring on green, and the liked state; set Parlay Green text on it.",
+      "**Do** give paper cards the warm Card shadow, and green panels the Panel shadow.",
+      "**Do** use the pill (999px) for anything pressable and 12px or 18px corners for anything that holds content.",
+      "**Do** mark a picked ingredient with the top-right corner mark plus the green fill and lemon name.",
+      "**Do** set counts in Bricolage with tabular figures, and animate re-ranks in place (520ms, cubic-bezier(0.16, 1, 0.3, 1)).",
+      "**Do** draw hairlines on paper in Butter 200, and section heads on the dish page with a 2px green rule.",
+      "**Do** draw new icons on the 24px grid at 1.75 stroke with round caps, in `currentColor`.",
+      "**Do** give every empty, signed-out and failed state a heading, one plain sentence and a way forward."
     ],
     "donts": [
-      "Don't fill surfaces with gradients; fields are flat green, white or sage. The skeleton shimmer is the only gradient fill.",
-      "Don't use orange as a section background, a decorative accent, or text on white.",
-      "Don't add shadows to cards, tiles or panels at rest; only floating things cast one.",
-      "Don't reuse the slip's perforated edge or other ticket, chip or casino props on other components; the gamble lives in the slip and a few words of copy.",
-      "Don't use emoji, icon fonts or a second icon library.",
-      "Don't set buttons, fields or tabs in Bricolage Grotesque.",
-      "Don't let a broken image show; route it through the sage fallback."
+      "**Don't** fill cards, buttons or panels with the sun gradient; it is the ground (and the modal shell) only. The lime gradient belongs to search fields alone.",
+      "**Don't** put lemon text on the sun ground or on paper; it disappears.",
+      "**Don't** use orange as a section background, a decorative accent, or body text on paper.",
+      "**Don't** use grey or black shadows on the sun; shade is warm brown.",
+      "**Don't** reuse the slip's perforated edge or other ticket, chip or casino props on other components; the gamble lives in the slip and a few words of copy.",
+      "**Don't** use emoji, icon fonts or a second icon library.",
+      "**Don't** set buttons, fields or tabs in Bricolage Grotesque.",
+      "**Don't** let a broken image show; route it through the fallback."
     ]
   }
 }
