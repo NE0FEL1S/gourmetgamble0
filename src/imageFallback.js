@@ -5,7 +5,8 @@
 // embedding, and every photo in Firebase Storage, which Firebase switched off
 // for projects on the free plan. Rather than patch each <img>, this listens
 // for image load errors on the whole document and swaps in a fallback:
-//   - profile pictures get the default avatar
+//   - profile pictures get the default avatar (pictures drawn by Avatar.js
+//     handle their own failure: they fall back to the person's initials)
 //   - photos attached to community posts are hidden (the text carries the post)
 //   - everything else gets a neutral "Photo unavailable" plate
 // `error` does not bubble, so the listener runs in the capture phase.
@@ -24,7 +25,8 @@ const DEAD_IMAGES = new Set([
 ]);
 
 const useFallback = (img) => {
-  if (img.dataset.fallback) return;
+  // the Avatar component draws initials under its picture and handles this itself
+  if (img.dataset.fallback || img.dataset.ownFallback) return;
   img.dataset.fallback = 'true';            // never retry a fallback
 
   if (img.classList.contains('post-photo')) {

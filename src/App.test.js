@@ -15,6 +15,11 @@ jest.mock('./firebaseConfig', () => ({
   onAuthStateChanged: () => () => {},
 }));
 
+// The bundled ingredient photos are found with webpack's require.context,
+// which Jest doesn't have; the saved picture link stands in for them.
+jest.mock('./ingredientPhotos', () => (ingredient) => ingredient?.imageURL);
+jest.mock('./recipePhotos', () => ({ __esModule: true, default: (recipe) => recipe?.photo, photoCredit: () => null }));
+
 jest.mock('firebase/firestore', () => {
   const noDocs = { docs: [], empty: true, forEach: () => {} };
   return {

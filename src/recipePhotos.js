@@ -1,44 +1,41 @@
 // The photo to show for a recipe.
 //
-// Most recipes use the photo link saved with them in the database. A few of
-// those links point at images that were taken down, so those recipes get a
-// replacement photo kept in the repo instead (the database is left as is).
-// Credits for the replacements are in src/assets/recipes/CREDITS.md.
+// Most recipes use the photo link saved with them in the database. Some get a
+// photo kept in the repo instead: the six whose saved links were taken down,
+// and the sample recipes added for the demo. Each file in assets/recipes is
+// named after its dish ("Tortilla Española" -> tortilla-espanola.webp), and
+// credits.json says who took it (also listed in src/assets/CREDITS.md).
+// require.context is webpack's, so App.test.js mocks this module.
 import { dishPlaceholder } from './imageFallback';
-import blackPudding from './assets/recipes/black-pudding.webp';
-import cheesyGreenChiliRice from './assets/recipes/cheesy-green-chili-rice.webp';
-import greenChilePosole from './assets/recipes/green-chile-posole.webp';
-import pineappleBeefStirFry from './assets/recipes/pineapple-beef-stir-fry.webp';
-import redWineBraisedBeef from './assets/recipes/red-wine-braised-beef.webp';
-import shrimpScallopStirFry from './assets/recipes/shrimp-scallop-stir-fry.webp';
+import CREDITS_BY_FILE from './assets/recipes/credits.json';
 
-// keyed by dish name in lower case, with anything but letters and digits removed
-const key = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// a dish name in lower case, accents dropped, letters and digits only
+// (Turkish \u0131 has no accent to drop, so "Mercimek \u00c7orbas\u0131" needs it spelled out)
+const key = (name) => String(name || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0131/g, 'i')
+  .toLowerCase().replace(/[^a-z0-9]/g, '');
 
-const REPLACEMENTS = {
-  [key('Green Chile Posole')]: greenChilePosole,
-  [key('Cheesy Green Chili Rice')]: cheesyGreenChiliRice,
-  [key('Pineapple Beef Stir Fry')]: pineappleBeefStirFry,
-  [key('Shrimp and Scallop Stir Fry')]: shrimpScallopStirFry,
-  [key('Red Wine Braised Beef')]: redWineBraisedBeef,
-  [key('Black Pudding')]: blackPudding,
+// "Lumpiang Shanghai" is saved as lumpia-shanghai.webp, so a few dish names
+// differ from their file names
+const FILE_FOR = {
+  [key('Shrimp and Scallop Stir Fry')]: 'shrimpscallopstirfry',
+  [key('Lumpiang Shanghai')]: 'lumpiashanghai',
 };
 
-// who took each replacement photo; shown under the photo on the dish page
-const CREDITS = {
-  [key('Green Chile Posole')]: { author: 'Arnold Gatilao', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Pozole_Verde._(15980033808).jpg' },
-  [key('Black Pudding')]: { author: 'erik forsberg', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Black_pudding_(383613761).jpg' },
-  [key('Shrimp and Scallop Stir Fry')]: { author: 'ProjectManhattan', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Stir_fried_prawns_and_scallops.jpg' },
-  [key('Red Wine Braised Beef')]: { author: 'ZhengZhou', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Boeuf_Bourguignon_2022.jpg' },
-  [key('Pineapple Beef Stir Fry')]: { author: 'a Pexels photographer', license: 'Pexels License', source: 'https://www.pexels.com/photo/37743272/' },
-  [key('Cheesy Green Chili Rice')]: { author: 'Helen Brudna', license: 'Pexels License', source: 'https://www.pexels.com/photo/32125954/' },
+const files = require.context('./assets/recipes', false, /\.webp$/);
+const BUNDLED = Object.fromEntries(files.keys().map((path) => [key(path.replace(/^\.\/|\.webp$/g, '')), files(path)]));
+const CREDITS = Object.fromEntries(Object.entries(CREDITS_BY_FILE).map(([file, credit]) => [key(file), credit]));
+
+const fileKey = (recipe) => {
+  const k = key(recipe?.nameOfDish);
+  return FILE_FOR[k] || k;
 };
 
 export function photoCredit(recipe) {
-  return recipe ? CREDITS[key(recipe.nameOfDish)] || null : null;
+  return recipe ? CREDITS[fileKey(recipe)] || null : null;
 }
 
 export default function recipePhoto(recipe) {
   if (!recipe) return dishPlaceholder;
-  return REPLACEMENTS[key(recipe.nameOfDish)] || recipe.photo || dishPlaceholder;
+  return BUNDLED[fileKey(recipe)] || recipe.photo || dishPlaceholder;
 }
