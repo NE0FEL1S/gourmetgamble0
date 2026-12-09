@@ -26,12 +26,16 @@ const HIDDEN_COMMENTS = new Set([
   'hi po @Test User!',
 ]);
 
-// accounts created by the automated tests
-const TEST_ACCOUNT = /^(test user|newuser_\d+@example\.com)$/i;
+// accounts created by the automated tests and by hand while testing; matched
+// by name, since the sample cooks added for the demo also use example.com
+const TEST_ACCOUNT = /^(test user|demo cook|newuser_\d+@example\.com)$/i;
 
 // whitespace is normalised the way the page displays it, so a stray double
 // space or line break in the stored text cannot slip past
 const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+
+// a user document from a test account; kept out of suggestions and people lists
+export const isTestAccount = (user) => TEST_ACCOUNT.test(clean(user?.name)) || TEST_ACCOUNT.test(clean(user?.email));
 
 export const isVisiblePost = (post) =>
   !HIDDEN_POSTS.has(clean(post.content)) && !TEST_ACCOUNT.test(clean(post.userName));
