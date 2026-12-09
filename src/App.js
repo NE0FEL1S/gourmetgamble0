@@ -12,7 +12,7 @@ import ContactUsModal from './ContactUsModal';
 import { auth, getUserProfile } from './firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
 import logoBadge from './assets/logo-badge.webp';
-import defaultProfilePicture from './default-avatar.svg';
+import Avatar from './Avatar';
 import './App.css';
 
 function App() {
@@ -21,17 +21,20 @@ function App() {
   const [showAboutUsModal, setShowAboutUsModal] = useState(false);
   const [showContactUsModal, setShowContactUsModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [profilePicture, setProfilePicture] = useState(defaultProfilePicture);
+  const [profilePicture, setProfilePicture] = useState('');
+  const [profileName, setProfileName] = useState('');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         const userProfile = await getUserProfile(user.uid);
         setCurrentUser(user);
-        setProfilePicture(userProfile?.profilePicture || defaultProfilePicture);
+        setProfilePicture(userProfile?.profilePicture || '');
+        setProfileName(userProfile?.name || user.displayName || user.email || '');
       } else {
         setCurrentUser(null);
-        setProfilePicture(defaultProfilePicture);
+        setProfilePicture('');
+        setProfileName('');
       }
     });
     return () => unsubscribe();
@@ -43,6 +46,7 @@ function App() {
         <SiteNav
           currentUser={currentUser}
           profilePicture={profilePicture}
+          profileName={profileName}
           onSignIn={() => setShowAuthModal(true)}
         />
 
@@ -64,31 +68,28 @@ function App() {
         <footer className="site-footer">
           <div className="site-footer-inner">
             <div className="footer-brand">
-              <img src={logoBadge} alt="" width="56" height="56" />
-              <div>
-                <p className="footer-name">Gourmet Gamble</p>
-                <p className="footer-line">Parlay your ingredients. Stake your meals.</p>
-              </div>
+              <img src={logoBadge} alt="" width="36" height="36" />
+              <span className="footer-name">Gourmet Gamble</span>
             </div>
+            <p className="footer-credit">
+              A 2024 team project by Khent, Elaisha, Arbien and Keith.{' '}
+              <a href="https://github.com/NE0FEL1S/gourmetgamble0/blob/master/src/assets/CREDITS.md" target="_blank" rel="noreferrer">
+                Photo credits
+              </a>
+            </p>
             <div className="footer-links">
               <button type="button" onClick={() => setShowAboutUsModal(true)}>About us</button>
               <button type="button" onClick={() => setShowContactUsModal(true)}>Contact</button>
               <button type="button" onClick={() => setShowPrivacyModal(true)}>Privacy policy</button>
             </div>
           </div>
-          <p className="footer-credit">
-            A 2024 team project by Khent, Elaisha, Arbien and Keith.{' '}
-            <a href="https://github.com/NE0FEL1S/gourmetgamble0/blob/master/src/assets/recipes/CREDITS.md" target="_blank" rel="noreferrer">
-              Stand-in photo credits
-            </a>
-          </p>
         </footer>
       </div>
     </Router>
   );
 }
 
-function SiteNav({ currentUser, profilePicture, onSignIn }) {
+function SiteNav({ currentUser, profilePicture, profileName, onSignIn }) {
   const navigate = useNavigate();
 
   return (
@@ -107,7 +108,7 @@ function SiteNav({ currentUser, profilePicture, onSignIn }) {
 
         {currentUser ? (
           <button type="button" className="nav-avatar" onClick={() => navigate('/profile')}>
-            <img src={profilePicture} alt="Profile" />
+            <Avatar src={profilePicture} name={profileName} className="avatar-fill" />
             <span className="visually-hidden">Your profile</span>
           </button>
         ) : (

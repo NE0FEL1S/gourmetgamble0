@@ -9,6 +9,8 @@ import AddRecipeModal from './AddRecipeModal';
 import DishDetails from './DishDetails';
 import Icon from './Icon';
 import defaultAvatar from './default-avatar.svg';
+import Avatar from './Avatar';
+import { isTestAccount } from './hiddenContent';
 import './Profile.css';
 
 // a cook's users document, found by their auth uid
@@ -42,8 +44,8 @@ async function loadProfile(uid) {
     profilePicture: data.profilePicture || '',
     recipes: recipeSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     favorites: favorites.filter(Boolean),
-    following: following.docs.map((d) => d.data()),
-    followers: followerSnap.docs.map((d) => d.data()),
+    following: following.docs.map((d) => d.data()).filter((u) => !isTestAccount(u)),
+    followers: followerSnap.docs.map((d) => d.data()).filter((u) => !isTestAccount(u)),
   };
 }
 
@@ -192,7 +194,7 @@ export function ProfilePage({ uid: requestedUid, onSignIn }) {
       <div className="page-band">
       <div className="page-band-inner">
       <header className="profile-head">
-        <img src={profile.profilePicture || defaultAvatar} alt="" className="avatar profile-avatar" />
+        <Avatar src={profile.profilePicture} name={profile.name} className="profile-avatar" />
         <div className="profile-id">
           <h1 className="profile-name">{profile.name}</h1>
           {profile.nickname && <p className="profile-nickname">“{profile.nickname}”</p>}
@@ -294,7 +296,7 @@ export function ProfilePage({ uid: requestedUid, onSignIn }) {
                 return (
                   <li key={person.uid} className="person">
                     <Link to={`/profile/${person.uid}`} className="person-link">
-                      <img src={person.profilePicture || defaultAvatar} alt="" className="avatar avatar-md" />
+                      <Avatar src={person.profilePicture} name={person.name} className="avatar-md" />
                       <span>{person.name || 'Home cook'}</span>
                     </Link>
                     {viewer && !isViewer && (
@@ -394,7 +396,7 @@ function EditProfileModal({ isOpen, onClose, profile, onSave }) {
       <h2 className="gg-modal-title">Edit profile</h2>
       <form className="edit-profile" onSubmit={submit}>
         <div className="edit-profile-photo">
-          <img src={profile.profilePicture || defaultAvatar} alt="" className="avatar" />
+          <Avatar src={profile.profilePicture} name={profile.name} />
           {/* Firebase Storage no longer serves this project on the free plan,
               so a new picture could not be saved. Said plainly instead of
               letting the upload fail. */}

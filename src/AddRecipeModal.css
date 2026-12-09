@@ -10,7 +10,7 @@
   margin: 0;
   padding: 24px 0;
   border: none;
-  border-top: 1.5px solid var(--sage-200);
+  border-top: 1.5px solid rgba(20, 53, 1, 0.14);
 }
 .ar-legend {
   display: flex;
@@ -57,15 +57,16 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 14px;
-  border: 1.5px solid var(--sage-300);
+  border: 1.5px solid rgba(20, 53, 1, 0.2);
   border-radius: var(--r-pill);
+  background: var(--paper);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
 .ar-ingredient:hover { border-color: var(--green-700); }
-.ar-ingredient.is-on { border-color: var(--green-900); background: var(--green-900); color: var(--white); }
+.ar-ingredient.is-on { border-color: var(--green-900); background: var(--green-900); color: var(--lemon); }
 .ar-ingredient:focus-within { box-shadow: var(--ring); }
 
 .ar-new-ingredient {
@@ -74,7 +75,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: var(--r-md);
-  background: var(--sage-50);
+  background: rgba(255, 253, 245, 0.7);
 }
 
 .ar-inline { align-self: flex-start; font-size: 14px; }
@@ -121,8 +122,8 @@
   bottom: 0;
   margin: 0 -32px;
   padding: 16px 32px 24px;
-  border-top: 1.5px solid var(--sage-200);
-  background: var(--white);
+  border-top: 1.5px solid rgba(20, 53, 1, 0.14);
+  background: linear-gradient(270deg, var(--peach) 0%, var(--butter) 58%, var(--lemon) 100%);
 }
 .add-recipe-form > .form-error { margin-bottom: 16px; }
 

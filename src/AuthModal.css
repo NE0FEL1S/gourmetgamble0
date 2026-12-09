@@ -22,7 +22,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--sage-300);
+  background: rgba(20, 53, 1, 0.22);
 }
 
 .auth-form {

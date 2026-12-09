@@ -40,7 +40,7 @@
   text-decoration: none;
   transition: background-color 0.2s var(--ease-out);
 }
-.team-member:hover { background: var(--sage-100); }
+.team-member:hover { background: rgba(255, 253, 245, 0.6); }
 .team-member img {
   width: 88px;
   height: 88px;
@@ -66,8 +66,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 20px;
-  border: 1.5px solid var(--sage-200);
   border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
 .contact-name { font-size: 18px; font-weight: 700; }
 .contact-role { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--green-700); }

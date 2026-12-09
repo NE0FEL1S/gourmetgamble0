@@ -1,11 +1,26 @@
 /* Profile pages reuse .avatar, .feed-tab and .follow-btn from Community.css */
 
+/* the cook's card: dark green on the sunlit ground, name in lemon */
 .profile-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 28px;
+  padding: 28px 32px;
+  border-radius: var(--r-lg);
+  background: var(--green-900);
+  box-shadow: 0 2px 4px rgba(92, 64, 8, 0.12), 0 28px 56px -28px rgba(20, 53, 1, 0.7);
+  color: #d9e6cd;
 }
+.profile-head .profile-name { color: var(--lemon); }
+.profile-head :focus-visible { box-shadow: 0 0 0 2px var(--green-900), 0 0 0 4px var(--orange); }
+.profile-head .btn-dark { background: var(--lemon); color: var(--green-900); }
+.profile-head .btn-dark:hover:not(:disabled) { background: #f2f55c; }
+.profile-head .btn-secondary { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.45); }
+.profile-head .btn-secondary:hover:not(:disabled) { border-color: var(--white); }
+.profile-head .btn-ghost { color: var(--white); }
+.profile-head .btn-ghost:hover:not(:disabled) { background: var(--green-800); }
+.profile-page .page-band-inner { padding-bottom: 0; }
 
 .profile-avatar {
   width: 120px;
@@ -13,14 +28,14 @@
   border: 4px solid var(--white);
   box-shadow: 0 0 0 2px var(--green-700), var(--shadow-1);
 }
-.page-band .profile-avatar {
+.profile-head .profile-avatar {
   border-color: var(--green-900);
   box-shadow: 0 0 0 2px var(--green-300);
 }
-.page-band .profile-nickname { color: var(--green-300); }
-.page-band .profile-stats { color: #d9e6cd; }
-.page-band .profile-stats strong { color: var(--white); }
-.page-band .skeleton { background: var(--green-800); animation: none; }
+.profile-head .profile-nickname { color: var(--green-300); }
+.profile-head .profile-stats { color: #d9e6cd; }
+.profile-head .profile-stats strong { color: var(--white); }
+.profile-head .skeleton { background: var(--green-800); animation: none; }
 
 .profile-name {
   font-size: clamp(34px, 4.6vw, 56px);
@@ -59,7 +74,7 @@
   display: flex;
   gap: 4px;
   margin-bottom: 32px;
-  border-bottom: 1.5px solid var(--sage-200);
+  border-bottom: 1.5px solid rgba(20, 53, 1, 0.16);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -68,12 +83,13 @@
   min-width: 22px;
   padding: 1px 7px;
   border-radius: var(--r-pill);
-  background: var(--sage-100);
+  background: var(--butter-100);
   font-size: 12px;
   color: var(--green-900);
   font-variant-numeric: tabular-nums;
 }
-.feed-tab.is-on .tab-count { background: var(--green-900); color: var(--white); }
+.feed-tab.is-on .tab-count { background: var(--green-900); color: var(--lemon); }
+.tab-count { background: var(--paper); }
 
 .profile .form-error { margin-bottom: 20px; }
 
@@ -91,8 +107,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border: 1.5px solid var(--sage-200);
   border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
 .person-link {
   display: flex;
@@ -125,7 +142,7 @@
   gap: 16px;
   padding: 14px;
   border-radius: var(--r-md);
-  background: var(--sage-50);
+  background: var(--butter-50);
   font-size: 14px;
   color: var(--ink-soft);
 }
@@ -133,7 +150,7 @@
 .edit-profile-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 @media (max-width: 760px) {
-  .profile-head { grid-template-columns: auto minmax(0, 1fr); gap: 18px; }
+  .profile-head { grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 22px 20px; }
   .profile-avatar { width: 84px; height: 84px; }
   .profile-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }

@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react';
 import Modal from 'react-modal';
+import { Link } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
 import recipePhoto from './recipePhotos';
+import ingredientPhoto from './ingredientPhotos';
+import useScroller from './useScroller';
+import FeaturedDishes from './FeaturedDishes';
 import AddRecipeModal from './AddRecipeModal';
+import AddIngredientModal from './AddIngredientModal';
 import DishDetails from './DishDetails';
 import SplashScreen from './SplashScreen';
 import Icon from './Icon';
+import heroPlatter from './assets/hero-platter.webp';
 import './Home.css';
-
-const COLLAPSED_COUNT = 12;
 
 // Pantry basics match nearly everything, so they make a poor first suggestion.
 const BASICS = new Set(['salt', 'pepper', 'water', 'oil', 'sugar', 'black pepper', 'ground pepper', 'cooking oil', 'olive oil', 'cornstarch', 'flour', 'soy sauce']);
@@ -63,13 +67,14 @@ function Home({ onSignIn }) {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [showAddRecipe, setShowAddRecipe] = useState(false);
+  const [addingIngredient, setAddingIngredient] = useState(null); // { name } while the form is open
   const [openRecipe, setOpenRecipe] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selected, setSelected] = useState([]);
-  const [showAllIngredients, setShowAllIngredients] = useState(false);
   const [showSplash, setShowSplash] = useState(() => sessionStorage.getItem('splashComplete') !== 'true');
   const resultsRef = useRef(null);
   const gridRef = useRef(null);
+  const trackRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -115,14 +120,19 @@ function Home({ onSignIn }) {
 
   const visibleIngredients = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const matches = ingredients
+    return ingredients
       .filter((ingredient) => ingredient.name.toLowerCase().includes(query))
       .sort((a, b) => isBasic(a.name) - isBasic(b.name)
         || (usage[b.name] || 0) - (usage[a.name] || 0)
         || a.name.localeCompare(b.name));
-    if (query || showAllIngredients) return matches;
-    return matches.slice(0, COLLAPSED_COUNT);
-  }, [ingredients, searchQuery, showAllIngredients, usage]);
+  }, [ingredients, searchQuery, usage]);
+
+  const ingredientScroller = useScroller(trackRef, `${searchQuery}#${visibleIngredients.length}`);
+
+  // a new search starts the carousel from its first ingredient
+  useEffect(() => {
+    if (trackRef.current) trackRef.current.scrollLeft = 0;
+  }, [searchQuery]);
 
   // every recipe scored by how many of the picked ingredients it uses
   const ranked = useMemo(() => {
@@ -145,9 +155,15 @@ function Home({ onSignIn }) {
   }, [ingredients, usage]);
 
   useReRank(gridRef, `${selected.join('|')}#${recipes.length}`);
+  const resultsScroller = useScroller(gridRef, `${selected.join('|')}#${ranked.length}`);
+
+  // a new pick puts the best match first in view
+  useLayoutEffect(() => {
+    if (gridRef.current) gridRef.current.scrollLeft = 0;
+  }, [selected]);
 
   const scrollToResults = () => {
-    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const countLabel = (() => {
@@ -167,8 +183,6 @@ function Home({ onSignIn }) {
     return <SplashScreen onComplete={handleSplashComplete} />;
   }
 
-  const hiddenCount = ingredients.length - COLLAPSED_COUNT;
-
   return (
     <div className="home">
       <div className="page home-top">
@@ -184,38 +198,77 @@ function Home({ onSignIn }) {
             <input
               className="field"
               type="search"
-              placeholder="Search ingredients: chicken, garlic, pineapple…"
+              placeholder={ingredients.length ? `Search ${ingredients.length} ingredients: chicken, garlic, pineapple…` : 'Search ingredients: chicken, garlic, pineapple…'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </label>
 
-          <div className="ingredient-grid" role="group" aria-label="Ingredients">
-            {loading && Array.from({ length: 12 }, (_, i) => <div key={i} className="ingredient-tile skeleton" />)}
-            {visibleIngredients.map((ingredient) => {
-              const isOn = selected.includes(ingredient.name);
-              return (
+          <div className="rail">
+            <button
+              type="button"
+              className="carousel-arrow rail-arrow is-prev"
+              onClick={() => ingredientScroller.page(-1)}
+              disabled={ingredientScroller.atStart}
+              aria-label="Earlier ingredients"
+            >
+              <Icon name="chevronLeft" size={20} />
+            </button>
+            <div
+              className={`rail-track ingredient-track${ingredientScroller.atStart ? '' : ' fade-start'}${ingredientScroller.atEnd ? '' : ' fade-end'}`}
+              ref={trackRef}
+              role="group"
+              aria-label="Ingredients"
+            >
+              {loading && Array.from({ length: 8 }, (_, i) => <div key={i} className="ingredient-tile skeleton" />)}
+              {visibleIngredients.map((ingredient) => {
+                const isOn = selected.includes(ingredient.name);
+                return (
+                  <button
+                    key={ingredient.name}
+                    type="button"
+                    className={`ingredient-tile${isOn ? ' is-on' : ''}`}
+                    aria-pressed={isOn}
+                    onClick={() => toggleIngredient(ingredient.name)}
+                  >
+                    <span className="ingredient-mark" aria-hidden="true">
+                      {isOn && <Icon name="check" size={13} />}
+                    </span>
+                    <img
+                      src={ingredientPhoto(ingredient)}
+                      alt=""
+                      className="ingredient-photo"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="ingredient-name">{ingredient.name}</span>
+                  </button>
+                );
+              })}
+              {!loading && !loadFailed && (
                 <button
-                  key={ingredient.name}
                   type="button"
-                  className={`ingredient-tile${isOn ? ' is-on' : ''}`}
-                  aria-pressed={isOn}
-                  onClick={() => toggleIngredient(ingredient.name)}
+                  className="ingredient-tile add-tile"
+                  onClick={() => setAddingIngredient({ name: visibleIngredients.length ? '' : searchQuery.trim() })}
                 >
-                  <span className="ingredient-mark" aria-hidden="true">
-                    {isOn && <Icon name="check" size={13} />}
+                  <span className="add-tile-icon" aria-hidden="true">
+                    <span className="add-tile-plus"><Icon name="plus" size={24} /></span>
                   </span>
-                  <img
-                    src={ingredient.imageURL}
-                    alt=""
-                    className="ingredient-photo"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="ingredient-name">{ingredient.name}</span>
+                  <span className="ingredient-name">
+                    {visibleIngredients.length ? 'Add an ingredient' : `Add “${searchQuery.trim()}”`}
+                  </span>
                 </button>
-              );
-            })}
+              )}
+            </div>
+            <button
+              type="button"
+              className="carousel-arrow rail-arrow is-next"
+              onClick={() => ingredientScroller.page(1)}
+              disabled={ingredientScroller.atEnd}
+              aria-label="More ingredients"
+            >
+              <Icon name="chevronRight" size={20} />
+            </button>
           </div>
 
           {loadFailed && (
@@ -228,17 +281,98 @@ function Home({ onSignIn }) {
 
           {!loading && !loadFailed && visibleIngredients.length === 0 && (
             <p className="picker-empty">
-              No ingredient called “{searchQuery}” yet. Try a shorter word, like “chick”.
+              No ingredient called “{searchQuery}” yet. Try a shorter word, like “chick”, or{' '}
+              <button type="button" className="picker-add" onClick={() => setAddingIngredient({ name: searchQuery.trim() })}>
+                add “{searchQuery.trim()}” to the pantry
+              </button>.
             </p>
           )}
 
-          {!searchQuery && hiddenCount > 0 && (
-            <button type="button" className="btn btn-secondary picker-more" onClick={() => setShowAllIngredients((v) => !v)}>
-              {showAllIngredients ? 'Show fewer ingredients' : `Show all ${ingredients.length} ingredients`}
-            </button>
+          {!loading && !loadFailed && searchQuery && visibleIngredients.length > 0 && (
+            <p className="picker-count">
+              {visibleIngredients.length} {visibleIngredients.length === 1 ? 'ingredient matches' : 'ingredients match'} “{searchQuery}”
+            </p>
           )}
+
+          <section className="results" ref={resultsRef} aria-labelledby="results-title">
+            <div className="results-head">
+              <h2 id="results-title" className="results-title">
+                {selected.length === 0 ? 'Every recipe in the book' : fullMatches > 0 ? 'Best matches' : 'Closest matches'}
+              </h2>
+              <p className="results-note">
+                {selected.length === 0
+                  ? 'Pick ingredients above and the best matches move to the front.'
+                  : `Ranked by how many of ${joinNames(selected)} they use.`}
+              </p>
+              <Link to="/recipes" className="results-all">Browse all recipes</Link>
+            </div>
+
+            {selected.length > 0 && ranked.length === 0 ? (
+              <div className="empty-state">
+                <h3>No recipe uses {joinNames(selected)} yet</h3>
+                <p>Remove an ingredient from your parlay, or be the first to share a recipe with them.</p>
+              </div>
+            ) : (
+              <div className="rail">
+                <button
+                  type="button"
+                  className="carousel-arrow rail-arrow is-prev"
+                  onClick={() => resultsScroller.page(-1)}
+                  disabled={resultsScroller.atStart}
+                  aria-label="Earlier recipes"
+                >
+                  <Icon name="chevronLeft" size={20} />
+                </button>
+                <div
+                  className={`rail-track results-track${resultsScroller.atStart ? '' : ' fade-start'}${resultsScroller.atEnd ? '' : ' fade-end'}`}
+                  ref={gridRef}
+                  role="group"
+                  aria-label="Recipes"
+                >
+                  {loading && Array.from({ length: 5 }, (_, i) => (
+                    <div key={`s${i}`} className="recipe-tile">
+                      <div className="photo-frame skeleton" />
+                      <div className="skeleton" style={{ height: 20, width: '70%' }} />
+                    </div>
+                  ))}
+                  {ranked.map(({ recipe, uses }) => (
+                    <button
+                      key={recipe.id}
+                      data-flip={recipe.id}
+                      type="button"
+                      className="recipe-tile"
+                      onClick={() => setOpenRecipe(recipe)}
+                    >
+                      <div className="photo-frame">
+                        <img src={recipePhoto(recipe)} alt="" loading="lazy" decoding="async" />
+                        {selected.length > 0 && (
+                          <span className={`chip match-chip${uses === selected.length ? ' chip-full' : ''}`}>
+                            {uses === selected.length ? <><Icon name="check" size={13} />Uses all</> : `${uses} of ${selected.length}`}
+                          </span>
+                        )}
+                      </div>
+                      <span className="recipe-tile-name">{recipe.nameOfDish}</span>
+                      <span className="recipe-tile-meta">
+                        {(recipe.ingredients || []).slice(0, 3).join(' · ')}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="carousel-arrow rail-arrow is-next"
+                  onClick={() => resultsScroller.page(1)}
+                  disabled={resultsScroller.atEnd}
+                  aria-label="More recipes"
+                >
+                  <Icon name="chevronRight" size={20} />
+                </button>
+              </div>
+            )}
+          </section>
         </section>
 
+        <div className="home-side">
         <aside className="slip" aria-labelledby="slip-title" aria-live="polite">
           <div className="slip-head">
             <h2 id="slip-title" className="slip-title">Your parlay</h2>
@@ -276,7 +410,7 @@ function Home({ onSignIn }) {
 
           {selected.length === 0 ? (
             suggestion && (
-              <button type="button" className="btn btn-dark btn-block btn-lg" onClick={() => toggleIngredient(suggestion)}>
+              <button type="button" className="btn btn-primary btn-block btn-lg" onClick={() => toggleIngredient(suggestion)}>
                 Try it with {suggestion}
               </button>
             )
@@ -294,6 +428,9 @@ function Home({ onSignIn }) {
             </button>
           )}
         </aside>
+
+        <FeaturedDishes recipes={recipes} onOpen={setOpenRecipe} />
+        </div>
       </div>
 
       {/* phones: the slip's total rides along the bottom from the first screen */}
@@ -322,69 +459,37 @@ function Home({ onSignIn }) {
         </div>
       )}
 
-      <section className="page results" ref={resultsRef} aria-labelledby="results-title">
-        <div className="results-head">
-          <h2 id="results-title" className="section-title">
-            {selected.length === 0 ? 'Every recipe in the book' : fullMatches > 0 ? 'Best matches' : 'Closest matches'}
-          </h2>
-          {selected.length > 0 && (
-            <p className="results-note">
-              Ranked by how many of {joinNames(selected)} they use.
-            </p>
-          )}
-        </div>
-
-        {selected.length > 0 && ranked.length === 0 ? (
-          <div className="empty-state">
-            <h3>No recipe uses {joinNames(selected)} yet</h3>
-            <p>Remove an ingredient from your parlay, or be the first to share a recipe with them.</p>
-          </div>
-        ) : (
-          <div className="recipe-grid" ref={gridRef}>
-            {loading && Array.from({ length: 10 }, (_, i) => (
-              <div key={`s${i}`} className="recipe-tile">
-                <div className="photo-frame skeleton" />
-                <div className="skeleton" style={{ height: 20, width: '70%' }} />
-              </div>
-            ))}
-            {ranked.map(({ recipe, uses }) => (
-              <button
-                key={recipe.id}
-                data-flip={recipe.id}
-                type="button"
-                className="recipe-tile"
-                onClick={() => setOpenRecipe(recipe)}
-              >
-                <div className="photo-frame">
-                  <img src={recipePhoto(recipe)} alt="" loading="lazy" decoding="async" />
-                  {selected.length > 0 && (
-                    <span className={`chip match-chip${uses === selected.length ? ' chip-full' : ''}`}>
-                      {uses === selected.length ? <><Icon name="check" size={13} />Uses all</> : `${uses} of ${selected.length}`}
-                    </span>
-                  )}
-                </div>
-                <span className="recipe-tile-name">{recipe.nameOfDish}</span>
-                <span className="recipe-tile-meta">
-                  {(recipe.ingredients || []).slice(0, 3).join(' · ')}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
       <section className="share-band" aria-labelledby="share-title">
-        <div className="share-inner">
-          <div>
-            <h2 id="share-title" className="share-title">Cooked something worth betting on?</h2>
-            <p className="share-copy">Add your recipe to the book so other cooks can match their ingredients to it.</p>
-          </div>
+        <div className="share-copy-col">
+          <h2 id="share-title" className="share-title">Cooked something worth betting on?</h2>
+          <p className="share-copy">Add your recipe to the book so other cooks can match their ingredients to it.</p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => setShowAddRecipe(true)}>
             <Icon name="plus" size={18} />
             Share a recipe
           </button>
         </div>
+        <img className="share-photo" src={heroPlatter} alt="" loading="lazy" decoding="async" />
       </section>
+
+      {/* a new or existing ingredient comes back picked, and the search shows it */}
+      <AddIngredientModal
+        isOpen={!!addingIngredient}
+        initialName={addingIngredient?.name || ''}
+        existing={ingredients}
+        onClose={() => setAddingIngredient(null)}
+        onSignIn={onSignIn}
+        onAdded={(added) => {
+          setIngredients((prev) => [...prev, added]);
+          setSelected((prev) => (prev.includes(added.name) ? prev : [...prev, added.name]));
+          setSearchQuery(added.name);
+          setAddingIngredient(null);
+        }}
+        onPickExisting={(name) => {
+          setSelected((prev) => (prev.includes(name) ? prev : [...prev, name]));
+          setSearchQuery(name);
+          setAddingIngredient(null);
+        }}
+      />
 
       <AddRecipeModal
         showModal={showAddRecipe}

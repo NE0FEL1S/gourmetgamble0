@@ -1,0 +1,89 @@
+.add-ingredient { width: min(620px, 100%); }
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 148px;
+  gap: 24px;
+  align-items: start;
+}
+.ai-fields { display: flex; flex-direction: column; gap: 16px; }
+.ai-hint { margin-top: 6px; font-size: 13px; color: #3f4636; }
+.ai-hint.is-error { color: var(--danger); font-weight: 600; }
+
+.ai-duplicate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: -6px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-size: 14px;
+  color: var(--green-900);
+}
+.ai-pick {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--green-900);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the preview is the tile cooks will see in the pantry */
+.ai-preview {
+  margin: 26px 0 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--apricot);
+  box-shadow: var(--shadow-card);
+}
+.ai-preview img,
+.ai-preview-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+.ai-preview-empty {
+  display: grid;
+  place-items: center;
+  background: var(--butter-100);
+  color: var(--butter-300);
+}
+.ai-preview.is-loading img { opacity: 0; }
+.ai-preview.is-loading { position: relative; }
+.ai-preview.is-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 5 / 4;
+  background: linear-gradient(100deg, var(--butter-100) 30%, var(--paper) 50%, var(--butter-100) 70%) 0 0 / 300% 100%;
+  animation: ai-shimmer 1.2s linear infinite;
+}
+@keyframes ai-shimmer { to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .ai-preview.is-loading::before { animation: none; } }
+.ai-preview-name {
+  min-height: 44px;
+  padding: 8px 12px 10px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--green-900);
+}
+
+.ai-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 520px) {
+  .ai-grid { grid-template-columns: 1fr; }
+  .ai-preview { width: 148px; margin-top: 0; }
+  .ai-actions .btn { flex: 1; }
+}

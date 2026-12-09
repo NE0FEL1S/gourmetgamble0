@@ -8,13 +8,14 @@
   flex: 1;
 }
 
-/* ---- the green nav bar ---- */
+/* ---- the nav: on the 2024 sunlit ground, as it always was ---- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--green-900);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px -10px rgba(0, 0, 0, 0.5);
+  background: var(--sun) fixed;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 20px -14px rgba(92, 64, 8, 0.55);
 }
 
 .site-nav {
@@ -37,11 +38,12 @@
   text-decoration: none;
 }
 .brand-badge {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 0 0 2px var(--green-900), 0 4px 10px -4px rgba(20, 53, 1, 0.5);
   transition: transform 0.5s var(--ease-out);
 }
 .brand:hover .brand-badge { transform: rotate(-12deg); }
@@ -50,7 +52,7 @@
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--white);
+  color: var(--green-900);
 }
 
 .nav-links {
@@ -62,19 +64,17 @@
   position: relative;
   padding: 10px 14px;
   border-radius: var(--r-sm);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  color: #d9e6cd;
+  color: var(--green-900);
   text-decoration: none;
   transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
 .nav-link:hover {
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.5);
 }
 .nav-link.active {
-  color: var(--white);
-  font-weight: 600;
+  font-weight: 700;
 }
 .nav-link.active::after {
   content: "";
@@ -93,9 +93,9 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 2px solid var(--green-300);
+  border: 2px solid var(--green-900);
   border-radius: 50%;
-  background: var(--green-800);
+  background: var(--butter-100);
   overflow: hidden;
 }
 .nav-avatar img {
@@ -114,7 +114,7 @@
   .brand-badge, .nav-avatar { width: 40px; height: 40px; }
 }
 
-/* ---- footer ---- */
+/* ---- footer: one line ---- */
 .site-footer {
   background: var(--green-900);
   color: #d9e6cd;
@@ -123,40 +123,43 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 8px 24px;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 40px var(--gutter) 24px;
+  padding: 14px var(--gutter);
 }
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 .footer-brand img { border-radius: 50%; }
 .footer-name {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--white);
 }
-.footer-line {
-  font-size: 14px;
+.footer-credit {
+  flex: 1 1 auto;
+  font-size: 13px;
   color: var(--green-300);
 }
+.footer-credit a { margin-left: 6px; color: #d9e6cd; }
+.footer-credit a:hover { color: var(--white); }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
+  margin-right: -12px;
 }
 .footer-links button {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border: none;
   border-radius: var(--r-sm);
   background: none;
   color: #d9e6cd;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
@@ -164,18 +167,12 @@
   color: var(--white);
   background: rgba(255, 255, 255, 0.07);
 }
-.footer-credit {
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--page-max) - 2 * var(--gutter));
-  margin: 0 auto;
-  padding: 18px 0 28px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 13px;
-  color: var(--green-300);
+/* phones: the line wraps, links first under the name */
+@media (max-width: 760px) {
+  .site-footer-inner { padding: 16px var(--gutter) 20px; }
+  .footer-links { order: 2; width: 100%; margin: 0 -12px; }
+  .footer-credit { order: 3; }
 }
-.footer-credit a { margin-left: 8px; color: #d9e6cd; }
-.footer-credit a:hover { color: var(--white); }
-.site-footer :focus-visible,
-.site-header :focus-visible {
+.site-footer :focus-visible {
   box-shadow: 0 0 0 2px var(--green-900), 0 0 0 4px var(--orange);
 }
