@@ -2,7 +2,7 @@
 
 **Parlay your ingredients. Stake your meals.** Pick what's already in your kitchen, and Gourmet Gamble ranks the recipes that use the most of it.
 
-Live: [gourmetgamble0.vercel.app](https://gourmetgamble0.vercel.app)
+Live: [gourmet-gamble.vercel.app](https://gourmet-gamble.vercel.app)
 
 ![Home: three ingredients picked, the slip counting the recipes that use them](docs/screenshots/home.webp)
 
