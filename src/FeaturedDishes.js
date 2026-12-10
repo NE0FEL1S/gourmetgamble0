@@ -57,40 +57,42 @@ function FeaturedDishes({ recipes, onOpen }) {
         </div>
       </div>
 
-      <div className="featured-track" ref={trackRef}>
-        {dishes.map((dish, i) => (
-          <button
-            key={dish.id}
-            type="button"
-            className="featured-slide"
-            aria-roledescription="slide"
-            aria-label={`${dish.nameOfDish}, ${i + 1} of ${dishes.length}`}
-            tabIndex={i === index ? 0 : -1}
-            onClick={() => onOpen(dish)}
-          >
-            <img src={recipePhoto(dish)} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-            <span className="featured-caption">
-              <span className="featured-name">{dish.nameOfDish}</span>
-              <span className="featured-meta">
-                {dish.origin}
-                {recipeAuthor(dish) ? ` · by ${recipeAuthor(dish)}` : ''}
+      <div className="featured-stage">
+        <div className="featured-track" ref={trackRef}>
+          {dishes.map((dish, i) => (
+            <button
+              key={dish.id}
+              type="button"
+              className="featured-slide"
+              aria-roledescription="slide"
+              aria-label={`${dish.nameOfDish}, ${i + 1} of ${dishes.length}`}
+              tabIndex={i === index ? 0 : -1}
+              onClick={() => onOpen(dish)}
+            >
+              <img src={recipePhoto(dish)} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+              <span className="featured-caption">
+                <span className="featured-name">{dish.nameOfDish}</span>
+                <span className="featured-meta">
+                  {dish.origin}
+                  {recipeAuthor(dish) ? ` · by ${recipeAuthor(dish)}` : ''}
+                </span>
               </span>
-            </span>
-          </button>
-        ))}
-      </div>
+            </button>
+          ))}
+        </div>
 
-      <div className="featured-dots" role="group" aria-label="Choose a dish">
-        {dishes.map((dish, i) => (
-          <button
-            key={dish.id}
-            type="button"
-            className={`featured-dot${i === index ? ' is-on' : ''}`}
-            aria-label={`Show ${dish.nameOfDish}`}
-            aria-current={i === index}
-            onClick={() => goTo(i)}
-          />
-        ))}
+        <div className="featured-dots" role="group" aria-label="Choose a dish">
+          {dishes.map((dish, i) => (
+            <button
+              key={dish.id}
+              type="button"
+              className={`featured-dot${i === index ? ' is-on' : ''}`}
+              aria-label={`Show ${dish.nameOfDish}`}
+              aria-current={i === index}
+              onClick={() => goTo(i)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

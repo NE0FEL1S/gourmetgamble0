@@ -40,10 +40,17 @@ export default function useScroller(ref, contentKey) {
 
   const behavior = reducedMotion() ? 'auto' : 'smooth';
 
-  // move by most of a screenful, keeping one item of overlap for context
+  // turn to the next set of items, always landing with one flush to the edge
   const page = useCallback((direction) => {
     const el = ref.current;
-    el?.scrollBy({ left: direction * el.clientWidth * 0.85, behavior });
+    if (!el || el.children.length < 2) return;
+    const step = el.children[1].offsetLeft - el.children[0].offsetLeft;
+    if (step <= 0) return;
+    const visible = Math.max(1, Math.floor(el.clientWidth / step));
+    const first = Math.round(el.scrollLeft / step);
+    // aim at the item itself: multiplying the rounded step would drift
+    const target = Math.min(Math.max(first + direction * visible, 0), el.children.length - 1);
+    el.scrollTo({ left: el.children[target].offsetLeft - el.children[0].offsetLeft, behavior });
   }, [ref, behavior]);
 
   // jump to a whole-width slide (the featured carousel)

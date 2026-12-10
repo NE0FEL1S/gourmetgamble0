@@ -127,7 +127,9 @@ function Home({ onSignIn }) {
         || a.name.localeCompare(b.name));
   }, [ingredients, searchQuery, usage]);
 
-  const ingredientScroller = useScroller(trackRef, `${searchQuery}#${visibleIngredients.length}`);
+  // showSplash is in these keys because the rails only exist once it closes,
+  // which on a first visit is after the data has arrived
+  const ingredientScroller = useScroller(trackRef, `${searchQuery}#${visibleIngredients.length}#${showSplash}`);
 
   // a new search starts the carousel from its first ingredient
   useEffect(() => {
@@ -154,8 +156,8 @@ function Home({ onSignIn }) {
     return names.sort((a, b) => usage[b] - usage[a])[0] || null;
   }, [ingredients, usage]);
 
-  useReRank(gridRef, `${selected.join('|')}#${recipes.length}`);
-  const resultsScroller = useScroller(gridRef, `${selected.join('|')}#${ranked.length}`);
+  useReRank(gridRef, `${selected.join('|')}#${recipes.length}#${showSplash}`);
+  const resultsScroller = useScroller(gridRef, `${selected.join('|')}#${ranked.length}#${showSplash}`);
 
   // a new pick puts the best match first in view
   useLayoutEffect(() => {
@@ -301,7 +303,7 @@ function Home({ onSignIn }) {
               </h2>
               <p className="results-note">
                 {selected.length === 0
-                  ? 'Pick ingredients above and the best matches move to the front.'
+                  ? 'Pick ingredients to rank them.'
                   : `Ranked by how many of ${joinNames(selected)} they use.`}
               </p>
               <Link to="/recipes" className="results-all">Browse all recipes</Link>
@@ -402,10 +404,12 @@ function Home({ onSignIn }) {
 
           <div className="slip-total">
             <span className="slip-count">{selected.length ? fullMatches : recipes.length}</span>
-            <span className="slip-count-label">{countLabel}</span>
-            {selected.length > 1 && partialMatches > 0 && (
-              <span className="slip-partial">{partialMatches} more use some of them</span>
-            )}
+            <span className="slip-count-text">
+              <span className="slip-count-label">{countLabel}</span>
+              {selected.length > 1 && partialMatches > 0 && (
+                <span className="slip-partial">{partialMatches} more use some of them</span>
+              )}
+            </span>
           </div>
 
           {selected.length === 0 ? (

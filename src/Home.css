@@ -1,16 +1,28 @@
-/* ---- Home: the ingredient picker and the slip ---- */
+/* ---- Home: the ingredient picker and the slip ----
+   spacing: 8px inside a group, 16px between neighbours, 24px between sections */
 .home-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  /* thirds: the picker and its recipes take two, the slip and the featured
+     dishes take one; both columns end on the same line */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 48px;
-  align-items: start;
-  /* sized so the picker and the first row of recipes fit one laptop screen */
-  padding-top: 28px;
-  padding-bottom: 56px;
+  /* sized so the picker and the first row of recipes fill one laptop screen.
+     The 8px adds to the rail's own 16px: 24px before the next section */
+  padding-top: 24px;
+  padding-bottom: 8px;
 }
 
-.picker { min-width: 0; }
-.picker .page-lede { max-width: none; margin-top: 12px; margin-bottom: 20px; }
+/* the rails show whole cards only, so both rows end flush with the search bar;
+   how many fit depends on the column's own width */
+.picker {
+  --ingredients: 6;
+  --recipes: 4;
+  container: picker / inline-size;
+  min-width: 0;
+}
+/* scales with the column, so it stays on one line beside the slip */
+.picker .page-title { font-size: clamp(40px, 7cqi, 64px); }
+.picker .page-lede { max-width: none; margin-top: 8px; margin-bottom: 24px; }
 
 .picker-search { margin-bottom: 16px; }
 .picker-search .field { min-height: 48px; }
@@ -22,24 +34,26 @@
 .rail-track {
   display: grid;
   grid-auto-flow: column;
-  gap: 12px;
+  gap: 16px;
   /* room for the tiles' lift and shadow inside the scroll box */
-  margin: -8px -6px 0;
-  padding: 8px 6px 16px;
+  margin: -8px -12px 0;
+  padding: 8px 12px 16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  scroll-padding: 0 6px;
+  scroll-padding: 0 12px;
   scrollbar-width: none;
 }
 .rail-track::-webkit-scrollbar { display: none; }
 .rail-track > * { scroll-snap-align: start; }
-/* soft edges show there is more to either side */
-.rail-track.fade-start { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px); mask-image: linear-gradient(90deg, transparent 0, #000 56px); }
-.rail-track.fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+/* soft edges where there is more to either side: only as deep as the track's
+   padding, so the cards at rest stay crisp */
+.rail-track { --fade: 12px; }
+.rail-track.fade-start { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade)); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade)); }
+.rail-track.fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade)), transparent); }
 .rail-track.fade-start.fade-end {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent);
-          mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+          mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
 
 .carousel-arrow {
@@ -66,13 +80,29 @@
   width: 44px;
   height: 44px;
 }
-.rail-arrow.is-prev { left: -14px; }
-.rail-arrow.is-next { right: -14px; }
+.rail-arrow.is-prev { left: -22px; }
+.rail-arrow.is-next { right: -22px; }
 
-.ingredient-track { grid-auto-columns: 132px; }
+.ingredient-track { grid-auto-columns: calc((100% - (var(--ingredients) - 1) * 16px) / var(--ingredients)); }
 /* no snapping here: after a re-rank the browser would snap back to the card
    that was in view, which has moved, instead of showing the new best match */
-.results-track { grid-auto-columns: 232px; gap: 16px; scroll-snap-type: none; }
+.results-track {
+  grid-auto-columns: calc((100% - (var(--recipes) - 1) * 16px) / var(--recipes));
+  scroll-snap-type: none;
+}
+@container picker (min-width: 1120px) {
+  .rail { --ingredients: 7; --recipes: 5; }
+}
+@container picker (max-width: 820px) {
+  .rail { --ingredients: 5; --recipes: 3; }
+}
+/* small laptops: the lede keeps to one line, so the recipes sit higher */
+@container picker (min-width: 681px) and (max-width: 820px) {
+  .picker .page-lede { font-size: 16px; }
+}
+@container picker (max-width: 680px) {
+  .rail { --ingredients: 4; }
+}
 
 .picker-count {
   margin-top: 0;
@@ -205,13 +235,15 @@
   flex-direction: column;
   gap: 24px;
   min-width: 0;
+  /* level with the recipe cards, which sit above their track's padding */
+  margin-bottom: 16px;
 }
 
 /* ---- the slip ---- */
 .slip {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   padding: 24px;
   border-radius: var(--r-lg);
   /* the 2024 green, like a picked ingredient: this is your ticket */
@@ -240,9 +272,11 @@
   font-size: 15px;
 }
 
+/* legs pair up when the slip is wide enough */
 .slip-legs {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  column-gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -267,8 +301,15 @@
 
 .slip-total {
   display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.slip-count-text {
+  display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
 }
 .slip-count {
   font-family: var(--font-display);
@@ -287,8 +328,9 @@
 /* ---- featured dishes: one photo at a time, swipe or wait ---- */
 .featured {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
 }
 .featured-head {
@@ -301,8 +343,16 @@
 .featured-arrows { display: flex; gap: 8px; }
 .featured-arrows .carousel-arrow { width: 36px; height: 36px; }
 
+/* the photo takes whatever height the slip leaves, down to 200px */
+.featured-stage {
+  position: relative;
+  display: flex;
+  flex: 1 0 200px;
+}
 .featured-track {
   display: flex;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -314,7 +364,6 @@
 .featured-slide {
   position: relative;
   flex: 0 0 100%;
-  aspect-ratio: 3 / 2;
   padding: 0;
   border: none;
   background: var(--green-900);
@@ -322,7 +371,10 @@
   scroll-snap-align: start;
   text-align: left;
 }
+/* out of the flow, so a tall photo never sets the column's height */
 .featured-slide img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -338,7 +390,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 48px 18px 16px;
+  /* clear of the dots in the corner */
+  padding: 48px 136px 16px 18px;
   background: linear-gradient(180deg, transparent 0%, rgba(12, 30, 2, 0.82) 70%);
 }
 .featured-name {
@@ -350,33 +403,49 @@
 }
 .featured-meta { font-size: 14px; color: #e6eedc; }
 
-.featured-dots { display: flex; justify-content: center; gap: 6px; }
+.featured-dots { position: absolute; right: 18px; bottom: 22px; display: flex; gap: 6px; }
 .featured-dot {
   width: 8px;
   height: 8px;
   padding: 0;
   border: none;
   border-radius: var(--r-pill);
-  background: rgba(20, 53, 1, 0.25);
+  background: rgba(255, 255, 255, 0.55);
   transition: width 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
 }
-.featured-dot.is-on { width: 24px; background: var(--green-900); }
+.featured-dot.is-on { width: 24px; background: var(--lemon); }
 /* a bigger target than the dot itself */
 .featured-dot { position: relative; }
 .featured-dot::after { content: ""; position: absolute; inset: -8px -3px; }
 
 /* ---- results: the recipes, ranked, under the ingredients ---- */
-.results { margin-top: 20px; }
+/* 24px with the ingredient rail's own 16px */
+.results { margin-top: 8px; }
 .results-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 16px;
-  margin-bottom: 12px;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
 /* a shorter card than the Recipes page's: a wide photo, one line of
    ingredients */
 .results-track .photo-frame { aspect-ratio: 3 / 2; }
+/* beside the slip, the photos grow with the window so the cards end 24px above
+   its edge, from 3:2 up to nearly square. --rest is everything else on the
+   screen: nav, title, search, ingredients, headings and gaps */
+@media (min-width: 861px) {
+  .results-track { --rest: 648px; }
+  .results-track .photo-frame {
+    --w: calc((100cqi - (var(--recipes) - 1) * 16px) / var(--recipes) - 16px);
+    aspect-ratio: auto;
+    height: clamp(var(--w) * 0.667, 100svh - var(--rest), var(--w) * 0.85);
+  }
+}
+@media (min-width: 861px) and (min-height: 800px) {
+  .ingredient-track .ingredient-photo { aspect-ratio: 1; }
+  .results-track { --rest: 676px; }
+}
 .results-track .recipe-tile-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -446,12 +515,14 @@
 
 /* ---- tablet and phone ---- */
 @media (max-width: 1024px) {
-  .home-top { grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+  .home-top { gap: 32px; }
 }
 
 @media (max-width: 860px) {
   .home-top { grid-template-columns: minmax(0, 1fr); }
-  .home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .rail-arrow.is-prev { left: -14px; }
+  .rail-arrow.is-next { right: -14px; }
+  .home-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slip-count { font-size: 56px; }
   .slip-bar {
     position: fixed;
@@ -476,20 +547,21 @@
 }
 
 @media (max-width: 600px) {
-  .home-top { padding-top: 28px; }
   /* on phones the carousel runs to the screen edges, for swiping */
   .rail-track {
+    --fade: 40px;
     gap: 8px;
     margin: -8px calc(var(--gutter) * -1) 0;
     padding: 8px var(--gutter) 16px;
     scroll-padding: 0 var(--gutter);
   }
   .ingredient-track { grid-auto-columns: 112px; }
-  .results-track { grid-auto-columns: 200px; gap: 12px; }
+  .results-track { grid-auto-columns: 200px; gap: 16px; }
   .results-title { font-size: 22px; }
   .ingredient-tile.skeleton { min-height: 146px; }
   .rail-arrow { display: none; }
   .home-side { display: flex; }
+  .featured-stage { flex: none; aspect-ratio: 3 / 2; }
   .ingredient-name { min-height: 40px; padding: 7px 10px 9px; font-size: 14px; }
   .share-band { grid-template-columns: 1fr; }
   .share-band { margin-bottom: 40px; }

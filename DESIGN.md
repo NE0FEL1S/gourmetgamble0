@@ -159,7 +159,6 @@ components:
     backgroundColor: "{colors.apricot}"
     textColor: "{colors.green-900}"
     rounded: "{rounded.lg}"
-    width: "132px"
   ingredient-tile-hover:
     backgroundColor: "{colors.apricot-600}"
   ingredient-tile-selected:
@@ -178,7 +177,6 @@ components:
     textColor: "{colors.green-mist}"
     rounded: "{rounded.lg}"
     padding: "24px"
-    width: "360px"
   slip-bar:
     backgroundColor: "{colors.green-900}"
     textColor: "{colors.white}"
@@ -304,9 +302,11 @@ A sunny, food-warm palette: a three-stop yellow ground, cream paper, a butter la
 
 The page runs edge to edge: content fills the window inside a fluid gutter of clamp(16px, 2.6vw, 40px). The nav is 72px and sticky. Pages open 40px below it and end with 96px of space before the footer. Page titles sit straight on the doodled sun ground; there is no opener band.
 
-**Home.** The first screen is a two-column grid: the picker (fluid) and a 360px side column, 48px apart (300px and 32px at 1024px). The picker holds the title, the lime search, then a sideways rail of ingredient tiles (132px columns, 12px gaps); under it the Best Matches rail (232px cards, 16px gaps). The side column holds the slip, then the Featured Dishes slideshow. At 860px the columns stack, the slip and the slideshow sit side by side, and the floating slip bar appears. Under 600px the rails run to the screen edges for swiping (112px ingredients, 200px matches), their arrows hide, and the side column stacks again. The page closes on a green share band (copy beside the 2024 platter photo), inset by the gutter.
+**Home.** The first screen is split in thirds: the picker takes two, the side column takes one, 48px apart (32px at 1024px). The picker holds the title, the lime search, then a sideways rail of ingredient tiles; under it the Best Matches rail. On desktop the recipe photos grow with the window (3:2 up to nearly square), so the cards end 24px above its bottom edge on a typical laptop. The side column holds the slip, then the Featured Dishes slideshow, whose photo stretches so both columns end on the same line. At 860px the columns stack, the slip and the slideshow sit side by side, and the floating slip bar appears. Under 600px the rails run to the screen edges for swiping (112px ingredients, 200px matches), their arrows hide, and the side column stacks again. The page closes on a green share band (copy beside the 2024 platter photo), inset by the gutter.
 
-**Rails.** Each rail scrolls sideways without a scrollbar. Its edges fade over 56px where there is more to see, and 44px orange arrows overlap its ends on desktop.
+**The 8-16-24 Rule.** On Home, 8px separates things inside one group (title and lede, a card's photo and its edge), 16px separates neighbours (cards in a rail, a heading and its row, the search and the ingredients), and 24px separates sections (the nav and the title, the ingredients and the recipes, the slip and Featured Dishes). Only the gutter between the two columns is wider, at 48px.
+
+**Rails.** Each rail scrolls sideways without a scrollbar and shows whole cards only, so both rows end flush with the search bar: 6 ingredients and 4 recipes in a typical laptop column, 7 and 5 from 1120px of column width, 5 and 3 under 820px, 4 and 3 under 680px. 44px orange arrows centre on its ends and turn a full set at a time, always landing with a card flush to the edge. On phones the cards keep a fixed width, the next one peeks in, and the edge fades over 40px.
 
 **Recipes.** The first screen fills the window above a 78px sticky toolbar: title and lede, then the showcase (photo 1.2fr, copy 1fr, 400 to 640px tall). The toolbar holds the cuisine chips (scrolling sideways, fading at the end) and a 360px search, on the sun ground. Below it, the recipe book grid auto-fills at a 220px minimum with 24px row and 20px column gaps, two columns under 600px. At 860px the showcase stacks; at 760px the toolbar stacks with search on top.
 
@@ -337,7 +337,7 @@ Gently rounded throughout. Cards, tiles, panels and modals use 18px; photos, fie
 
 On phones, modals become bottom sheets with 18px top corners only.
 
-**The One Frame Rule.** Every recipe photo sits in a frame with 12px corners on a Butter 100 well: 4:3 in grids, 3:2 in the results rail and the slideshow, 18px corners on the dish page. On hover the photo scales to 1.035 over 600ms; the frame never moves.
+**The One Frame Rule.** Every recipe photo sits in a frame with 12px corners on a Butter 100 well: 4:3 in grids, 3:2 or taller in the results rail, fluid in the slideshow, 18px corners on the dish page. On hover the photo scales to 1.035 over 600ms; the frame never moves.
 
 **The Pill Is A Control Rule.** If it is pill-shaped, it does something. The one exception is the read-only ingredient pills on the dish page, which mirror the picker's chips.
 
@@ -378,19 +378,19 @@ Tactile, confident pills that press down 1px on click.
 - **Tabs:** feed and profile tabs sit on a faint green rule; labels are Moss Ink, the active tab is Parlay Green with a 3px orange underline; profile tab counts are paper pills that turn green with lemon figures when active.
 
 ### Ingredient Tile
-A 132px apricot card (18px corners, Card shadow): a 5:4 photo across the top, the name underneath in 15px 600 Parlay Green. Hover deepens to Apricot Deep, lifts 2px and zooms the photo slightly. Picked, the tile turns Parlay Green with its name in lemon and a 3px green frame. The last tile in the rail is a dashed "add an ingredient" tile with a green plus circle.
+An apricot card sized by its rail (18px corners, Card shadow): a 5:4 photo across the top (square on windows 800px and taller), the name underneath in 15px 600 Parlay Green. Hover deepens to Apricot Deep, lifts 2px and zooms the photo slightly. Picked, the tile turns Parlay Green with its name in lemon and a 3px green frame. The last tile in the rail is a dashed "add an ingredient" tile with a green plus circle.
 
 **The Corner Mark Rule.** Selection always shows in the same top-right corner: a 22px circle with a white ring and a translucent dark fill when off, filled lemon with a green check when on. Never move it, never signal selection by colour alone.
 
 ### The Parlay Slip (signature)
-A docked 360px Parlay Green ticket with 18px corners and a perforated top edge (a 6px half-circle cut every 24px). It holds a 26px lemon "Your parlay" title with a ghost Clear, the chosen ingredients as white legs separated by dashed translucent rules (each slides in from the left over 350ms, with a remove button), the live count in lemon display numerals with a white label and a Lichen partial-match line, and one large orange action: "See the N recipes" when something is picked, "Try it with ..." when nothing is.
+A Parlay Green ticket, one third of Home's width, with 18px corners and a perforated top edge (a 6px half-circle cut every 24px). It holds a 26px lemon "Your parlay" title with a ghost Clear, the chosen ingredients as white legs separated by dashed translucent rules, two to a row when there is room (each slides in from the left over 350ms, with a remove button), the live count in lemon display numerals with a white label and a Lichen partial-match line beside it, and one large orange action: "See the N recipes" when something is picked, "Try it with ..." when nothing is.
 
 On phones the slip's total is also carried by the **slip bar**: a floating green pill 12px from the bottom and sides, with the count in display type and a compact orange action.
 
 **The Perforation Rule.** The perforated edge belongs to the slip alone. It is the one ticket detail; no other card is cut, torn or stamped.
 
 ### Featured Dishes
-Under the slip, one 3:2 photo at a time in an 18px frame with the Panel shadow, swiped or advanced by orange arrows. The caption sits on a dark scrim at the bottom: the dish name in 22px lemon display type, the meta line in pale green. Dots below; the current one stretches to a 24px green pill.
+Under the slip, one photo at a time (3:2 on phones; on desktop it fills the height the slip leaves, 200px at least) in an 18px frame with the Panel shadow, swiped or advanced by orange arrows. The caption sits on a dark scrim at the bottom: the dish name in 22px lemon display type, the meta line in pale green. Translucent white dots sit in the photo's bottom-right corner; the current one stretches to a 24px lemon pill.
 
 ### Recipe of the Day (showcase)
 The Recipes page's green panel: a photo on the left with a lemon "Recipe of the day" tag (a pill with a filled star; "Your lucky pick" with a dice after a draw), the dish title in lemon display type, meta in Lichen, a three-line description, facts in display numerals, one row of translucent ingredient pills, then an orange "Open the recipe" and a white-outlined "Try your luck". A lucky draw swaps the panel's content in place.
